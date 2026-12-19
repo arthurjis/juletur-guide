@@ -4,23 +4,23 @@
    - App icons/manifest are precached on install.
    - Map tiles are runtime-cached as you view them, so areas you've already
      looked at still render offline (fresh areas need data, as designed). */
-const SHELL = "juletur-shell-v4";
-const TILES = "juletur-tiles-v4";
-const SHELL_FILES = ["./manifest.webmanifest", "./tickets.html",
+const SHELL = "juletur-shell-v5";
+const TILES = "juletur-tiles-v5";
+const SHELL_FILES = ["./manifest.webmanifest", "./tickets.html", "./guide-map.html",
                      "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(SHELL).then(async (c) => {
     await Promise.allSettled(SHELL_FILES.map((u) => c.add(u)));
-    // Precache every encrypted ticket so they open offline at the door
-    // (the manifest is written by gen_guide.py).
+    // Precache everything the app needs offline — photos, encrypted tickets,
+    // the map page (the manifest is written by gen_guide.py).
     try {
-      const names = await (await fetch("./tickets-manifest.json")).json();
-      await c.put("./tickets-manifest.json",
+      const names = await (await fetch("./precache-manifest.json")).json();
+      await c.put("./precache-manifest.json",
                   new Response(JSON.stringify(names)));
-      await Promise.allSettled(names.map((n) => c.add("./tickets/" + n)));
-    } catch (_) {}   // no tickets built — fine
+      await Promise.allSettled(names.map((n) => c.add("./" + n)));
+    } catch (_) {}   // manifest missing — fine
   }));
 });
 
@@ -47,12 +47,16 @@ self.addEventListener("fetch", (e) => {
         if (!res.ok) throw new Error("http " + res.status);
         const buf = await res.arrayBuffer();           // forces a COMPLETE body
         const tail = new TextDecoder().decode(buf.slice(-32)).trim();
-        const looksWhole = tail.endsWith("</html>");   // truncated page? never cache
+        const looksWhole = tail.endsWith("</html>");
         if (looksWhole) {
           await c.put(req, new Response(buf.slice(0), {
             status: res.status, headers: res.headers }));
+          return new Response(buf, { status: res.status, headers: res.headers });
         }
-        return new Response(buf, { status: res.status, headers: res.headers });
+        // Truncated download (flaky network/proxy): prefer the last COMPLETE
+        // copy we cached over serving half a page with dead scripts.
+        const cached = (await c.match(req)) || (await c.match("./index.html"));
+        return cached || new Response(buf, { status: res.status, headers: res.headers });
       } catch (_) {
         return (await c.match(req)) || (await c.match("./index.html"))
             || (await c.match("./trip.html")) || Response.error();
