@@ -217,13 +217,19 @@
 window.DAYS = [{"key": "dec21", "city": "shanghai", "planned": ["fly-pvg-cph"], "candidates": [], "note": ""}, {"key": "dec22", "city": "copenhagen", "planned": ["stay-cph", "cph-faergecafe", "cph-nyhavn-walk", "cph-amalienborg", "cph-marble-church", "cph-mermaid-kastellet", "cph-puk-dinner", "cph-winter-wonderland", "cph-lighting", "cph-magasin", "cph-illum"], "candidates": ["cph-la-glace", "cph-rundetarn"], "note": ""}, {"key": "dec23", "city": "copenhagen", "planned": ["cph-louisiana", "cph-la-glace", "cph-lighting", "cph-gin-bar", "cph-latin-dinner"], "candidates": ["cph-kodbyen", "cph-torvehallerne"], "note": ""}, {"key": "dec24", "city": "copenhagen", "planned": ["cph-la-glace", "cph-canal-tour", "cph-christianshavn", "cph-fotex", "cph-lagkagehuset", "cph-kareten-dinner"], "candidates": ["cph-st-albans", "cph-christiania", "cph-frederiksborg"], "note": ""}, {"key": "dec25", "city": "copenhagen", "planned": ["cph-christianshavn", "cph-tivoli", "cph-groften-dinner"], "candidates": ["cph-xmas-lunch", "cph-st-albans", "cph-cph-zoo", "cph-lagkagehuset"], "note": ""}, {"key": "dec26", "city": "lofoten", "planned": ["fly-cph-eve", "car-lofoten", "lof-drive-day1", "stay-sortland"], "candidates": [], "note": ""}, {"key": "dec27", "city": "lofoten", "planned": ["lof-drive-day2", "stay-vestvagoy"], "candidates": [], "note": ""}, {"key": "dec28", "city": "lofoten", "planned": [], "candidates": [], "note": ""}, {"key": "dec29", "city": "lofoten", "planned": [], "candidates": [], "note": ""}, {"key": "dec30", "city": "lofoten", "planned": [], "candidates": [], "note": ""}, {"key": "dec31_am", "city": "lofoten", "planned": ["lof-drive-day5"], "candidates": [], "note": ""}, {"key": "dec31", "city": "oslo", "planned": ["fly-eve-osl", "stay-oslo", "osl-nye-dinner", "osl-nye-fireworks"], "candidates": ["osl-opera-roof", "osl-nye-cruise"], "note": ""}, {"key": "jan1", "city": "oslo", "planned": ["stay-oslo", "osl-munch", "osl-opera-roof", "osl-vinterland"], "candidates": ["osl-vigeland", "osl-jan1-food"], "note": ""}, {"key": "jan2", "city": "oslo", "planned": ["osl-nasjonalmuseet", "osl-astrup-fearnley", "osl-grunerlokka", "osl-traditional-dinner"], "candidates": ["osl-vigeland", "osl-aker-brygge", "osl-mathallen"], "note": ""}, {"key": "jan3", "city": "oslo", "planned": ["osl-vigeland", "osl-mathallen", "fly-osl-pvg"], "candidates": ["osl-emanuel-vigeland", "osl-jan3-morning", "osl-vinterland"], "note": ""}];
 const DAY_BY_KEY = Object.fromEntries((window.DAYS||[]).map(d => [d.key, d]));
 
+// Each tab keeps its OWN scroll position (they share the window scroll, so
+// without this, opening Bookings loses your place in the itinerary).
+const tabScroll = {};
+let curTab = "itinerary";
 function showTab(name){
+  if(name !== curTab) tabScroll[curTab] = window.scrollY;
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
   document.getElementById(name + "-view").classList.add("active");
   document.getElementById("tab-" + name).classList.add("active");
   document.body.classList.toggle("on-map", name === "map");
   document.body.classList.toggle("no-chips", name !== "itinerary");
+  if(name !== curTab){ curTab = name; window.scrollTo(0, tabScroll[name] || 0); }
   if(name === "map") nudgeMap();
 }
 
