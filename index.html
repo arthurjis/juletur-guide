@@ -59,7 +59,7 @@
                     border-radius:16px; padding:6px 11px; cursor:pointer;
                     white-space:nowrap; }
   #daychips button.active{ background:var(--accent); color:#fff; }
-  body.on-map #daychips{ display:none; }
+  body.on-map #daychips, body.no-chips #daychips{ display:none; }
 
   main{ max-width:720px; margin:0 auto; }
   section.view{ display:none; }
@@ -142,6 +142,38 @@
               background:var(--accent-soft); color:var(--accent); text-decoration:none;
               font:600 13px/1.2 var(--sans); }
 
+  /* ---- inline callout cards (fact / history / tip / taste) ---- */
+  .co{ border-radius:12px; padding:11px 14px 12px; margin:14px 0;
+       font:15px/1.55 var(--sans); }
+  .co-head{ display:block; font:700 11.5px/1 var(--sans); letter-spacing:.07em;
+            text-transform:uppercase; margin-bottom:5px; }
+  .co-fact   { background:rgba(222,168,52,.13); }
+  .co-fact    .co-head{ color:#a8791c; }
+  .co-history{ background:rgba(110,140,185,.13); }
+  .co-history .co-head{ color:#5a7dae; }
+  .co-tip    { background:rgba( 90,165,110,.13); }
+  .co-tip     .co-head{ color:#3f8f5c; }
+  .co-taste  { background:rgba(205,110,140,.13); }
+  .co-taste   .co-head{ color:#bb5f82; }
+  @media (prefers-color-scheme:dark){
+    .co-fact .co-head{ color:#d9b05e; } .co-history .co-head{ color:#8fa9d0; }
+    .co-tip .co-head{ color:#7cc094; }  .co-taste .co-head{ color:#d98ca9; } }
+
+  /* booked time/conf/phone line on a stop */
+  .stop-when{ font:600 13px/1.4 var(--sans); color:var(--accent); margin:2px 0 0; }
+
+  /* ---- bookings tab (the wallet) ---- */
+  .bk-lede{ color:var(--muted); font-size:14px; margin:18px 0 6px; }
+  .bk-city{ font:700 12px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase;
+            color:var(--accent); margin:22px 0 8px; }
+  .bk{ display:flex; gap:11px; background:var(--surface); border:1px solid var(--line);
+       border-radius:13px; box-shadow:var(--shadow); padding:12px 14px; margin:9px 0; }
+  .bk-ico{ flex:none; font-size:19px; line-height:1.4; }
+  .bk-body{ min-width:0; }
+  .bk-name{ font-family:var(--serif); font-size:17px; font-weight:600; margin:0; }
+  .bk-when{ font:600 13px/1.45 var(--sans); color:var(--accent); margin:3px 0 0; }
+  .bk .stop-links{ margin-top:7px; }
+
   /* ---- candidates footer ---- */
   .cands{ margin:10px 0 4px; }
   .cands summary{ cursor:pointer; color:var(--muted); font:600 12.5px/1 var(--sans);
@@ -171,6 +203,7 @@
     <nav class="tabs">
       <button id="tab-itinerary" class="active" onclick="showTab('itinerary')">Itinerary</button>
       <button id="tab-map" onclick="showTab('map')">Map</button>
+      <button id="tab-bookings" onclick="showTab('bookings')">Bookings</button>
     </nav>
   </div>
   <nav id="daychips"></nav>
@@ -190,6 +223,7 @@ function showTab(name){
   document.getElementById(name + "-view").classList.add("active");
   document.getElementById("tab-" + name).classList.add("active");
   document.body.classList.toggle("on-map", name === "map");
+  document.body.classList.toggle("no-chips", name !== "itinerary");
   if(name === "map") nudgeMap();
 }
 
@@ -290,9 +324,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   
   <div class="stop" id="stop-fly-pvg-cph">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Shanghai → Copenhagen</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Shanghai → Copenhagen (Turkish Airlines)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">✈️ flight</span></span></div>
-    <p class="stop-blurb">Dec 21-22: Shanghai -&gt; Copenhagen via Istanbul, Turkish Airlines, economy.</p>
+    <p class="stop-when">🕐 Dec 21 · TK027 PVG 23:05 → IST → TK1783 → CPH 09:40 Dec 22</p>
+    <p class="stop-blurb">The overnight run from Pudong via a quick change in Istanbul, touching down in Copenhagen mid-morning with the whole first day ahead.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Shanghai+Pudong+Airport" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
@@ -302,10 +337,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <div class="kicker">Part One</div>
   <h2>Copenhagen</h2>
   <p class="lede">Five short, dark, candlelit days in a harbour city that does winter better than anywhere — if you read the calendar right.</p>
-  <div class="prose"><p>You land into a city that barely bothers with daylight. In late December the sun crawls up around <strong>08:40</strong> and gives up by <strong>15:40</strong> — call it seven hours, most of them a long, slow blue hour that turns the harbour the colour of pewter. It's 0–4°C and often wet, not snowy; the pavement glistens, the bikes keep coming anyway, and every window seems to hold a candle. Pack the waterproof shoes and lean into it. Danes don't fight this darkness. They light it.</p>
-<p>Copenhagen is small and made for walking — a capital of around 650,000 that feels more like a very well-dressed town. Three bits of geography will carry your whole trip. <strong>Indre By</strong>, the old town, is the knot of pedestrian lanes, spires and design shops at the centre. The <strong>harbour</strong> slices through the middle, crossed by slim bridges. And <strong>Christianshavn</strong> — your base — is the canal quarter across the water, a pocket of houseboats, crooked 17th-century streets and quiet cafés that locals quietly insist is the loveliest corner of the city.</p>
-<p>A little history, since you'll be walking on it. The name <em>København</em> comes from Old Norse for "merchants' harbour," and that's exactly what it was: a fishing-and-trading village that a warrior-bishop named Absalon fortified on a small island in 1167. It grew into the Danish royal capital but never lost the human scale. You'll feel it — this is a place you <em>wander</em>, not one you queue through. (Yes, it keeps topping "world's happiest city" lists. Spend one evening in a warm room full of candlelight and you'll stop asking why.)</p>
-<p>Here's the thing that shapes everything: the holiday clock. <strong>Dec 22–23</strong> the city is fully open — do the big things now. <strong>Dec 24</strong> is the real Danish Christmas, when shops shutter by early afternoon and the whole city exhales into private living rooms. <strong>Dec 25</strong> almost nothing opens except Tivoli, glittering and defiant. <strong>Dec 26</strong> you fly out. Five days, three speeds. Plan with the calendar and this becomes the easiest, coziest week imaginable.</p></div>
+  <div class="prose"><p>You land into a city that barely bothers with daylight. In late December the sun crawls up around <strong>08:40</strong> and gives up by <strong>15:40</strong> — call it seven hours, most of them a long, slow blue hour that turns the harbour the colour of pewter. The pavement glistens, the bikes keep coming anyway, and every window seems to hold a candle. Danes don't fight this darkness. They light it.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">December here is wet more than white: 0–4°C, drizzle, slick cobbles. Waterproof shoes and layers beat a heavy parka — you're forever ducking between cold streets and overheated rooms.</span></div>
+<div class="prose"><p>Copenhagen is small and made for walking — a capital of around 650,000 that feels more like a very well-dressed town. Three bits of geography will carry your whole trip. <strong>Indre By</strong>, the old town, is the knot of pedestrian lanes, spires and design shops at the centre. The <strong>harbour</strong> slices through the middle, crossed by slim bridges. And <strong>Christianshavn</strong> — your base — is the canal quarter across the water, a pocket of houseboats, crooked 17th-century streets and quiet cafés that locals quietly insist is the loveliest corner of the city.</p>
+<p>A little history, since you'll be walking on it. The name <em>København</em> comes from Old Norse for "merchants' harbour," and that's exactly what it was: a fishing-and-trading village that a warrior-bishop named Absalon fortified on a small island in 1167. It grew into the Danish royal capital but never lost the human scale. You'll feel it — this is a place you <em>wander</em>, not one you queue through.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Copenhagen keeps topping the "world's happiest city" rankings. Spend one December evening in a warm room full of candlelight and you'll stop asking why.</span></div>
+<div class="prose"><p>Here's the thing that shapes everything: the holiday clock. <strong>Dec 22–23</strong> the city is fully open — do the big things now. <strong>Dec 24</strong> is the real Danish Christmas: by mid-afternoon the city has emptied into its living rooms. <strong>Dec 25</strong> almost nothing opens except Tivoli, glittering and defiant. <strong>Dec 26</strong> you fly out. Five days, three speeds. Plan with the calendar and this becomes the easiest, coziest week imaginable.</p></div>
 </div>
 <div class="day" id="day-dec22">
   <div class="day-head">
@@ -318,119 +355,135 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">NH Collection Copenhagen</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🛏 hotel</span></span></div>
-    <p class="stop-blurb">BOOKED (Ctrip, prepaid): NH Collection Copenhagen, Strandgade 7.</p>
+    <p class="stop-when">🕐 Dec 22–26 · 4 nights · check-in 15:00 · +45 35 25 42 50</p>
+    <p class="stop-blurb">A canal-street hotel in Christianshavn with a famous breakfast, a rooftop bar and the metro 320 m away — Nyhavn is a ten-minute stroll.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=NH+Collection+Copenhagen+Strandgade+7" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-nh-collection-voucher.pdf.enc">📄 Ticket</a></div>
   </div>
 </div>
 <div class="prose"><p>First, lunch: a yellow corner tavern Copenhageners have leaned on for over a century sits minutes from the door.</p></div>
 <div class="stop" id="stop-cph-faergecafe">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Faergecafe</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Færgecafé</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">iconic yellow 1850 corner house on Strandgade,</p>
+    
+    <p class="stop-blurb">A butter-yellow 1850s corner tavern on the Christianshavn canal, doing proper smørrebrød a few minutes from the hotel door.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Christianshavns+Faergecafe" target="_blank" rel="noopener">📍 Map</a><a href="https://faergecafeen.dk/en/lunch-menu/" target="_blank" rel="noopener">Lunch menu ↗</a></div>
   </div>
 </div>
-<div class="prose"><p>What lands in front of you is <em>smørrebrød</em> — <em>smør og brød</em>, butter and bread — an open sandwich on dark rye that rose from a labourer's field lunch to an art form in the 1800s. The herring is only the overture. Fed, walk north across the harbour bridge to the picture every postcard chases.</p></div>
-<div class="stop has-photo" id="stop-cph-nyhavn-walk"><img class="stop-photo" src="photos/4c1e65f0f2b5789051ec7d815b97acce.webp" loading="lazy" referrerpolicy="no-referrer" alt="Nyhavn walk" onerror="this.style.display='none'">
+<div class="prose"><p>What lands in front of you is <em>smørrebrød</em> — <em>smør og brød</em>, butter and bread — an open sandwich on dark rye that rose from a labourer's field lunch to an art form in the 1800s. The herring is only the overture.</p></div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text"><strong>Order like a Dane:</strong> herring first, then other fish, then meat — never backwards. The house pours 30-plus of its own snaps; one icy glass of akvavit alongside the herring is the full ritual.</span></div>
+<div class="prose"><p>Fed, walk north across the harbour bridge to the picture every postcard chases.</p></div>
+<div class="stop has-photo" id="stop-cph-nyhavn-walk"><img class="stop-photo" src="photos/4c1e65f0f2b5789051ec7d815b97acce.webp" loading="lazy" referrerpolicy="no-referrer" alt="Nyhavn" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Nyhavn walk</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Nyhavn</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">THE postcard: pastel 17th-c canal houses, wooden ships, Christmas</p>
+    
+    <p class="stop-blurb">The postcard itself — pastel canal houses and old wooden ships under Christmas lights, loveliest at dusk when the lamps come on.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Nyhavn+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
-<div class="prose"><p>Those candy-coloured houses aren't just pretty: Hans Christian Andersen rented rooms along this quay for nearly twenty years — look for the plaques at numbers 18, 20 and 67.</p></div>
+<div class="prose"><p>Those candy-coloured houses aren't just pretty: Hans Christian Andersen lived along this quay, on and off, for nearly twenty years — hold that thought until you meet his most famous character at dusk.</p>
+<p>Follow the water to the royal square, four rococo palaces round an octagonal court.</p></div>
+<div class="stop has-photo" id="stop-cph-amalienborg"><img class="stop-photo" src="photos/e8b7f969d445293271ea694d3b87235f.webp" loading="lazy" referrerpolicy="no-referrer" alt="Amalienborg" onerror="this.style.display='none'">
+  <div class="stop-body">
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Amalienborg</p>
+      <span class="stop-badges"><span class="badge">🏛 sight</span></span></div>
+    
+    <p class="stop-blurb">Four rococo palaces around the royal family's octagonal winter-residence square, with the changing of the guard at noon each day.</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Amalienborg+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
+  </div>
+</div>
+<div class="prose"><p>At noon the bearskinned King's Life Guard marches from Rosenborg to change the watch, a drill kept since the 1600s; if lunch ran long, the sentries stand their boxes all day. Turn around and the square aims at an enormous green dome.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The guard tells you who's home: when the swallow-tailed royal standard flies over Amalienborg, the King is in residence — and the watch mounts in full strength, music and all. No flag, slimmer guard.</span></div>
+<div class="stop" id="stop-cph-marble-church">
+  <div class="stop-body">
+    <div class="stop-top"><span class="stop-idx">5</span><p class="stop-name">Marble Church</p>
+      <span class="stop-badges"><span class="badge">🏛 sight</span></span></div>
+    
+    <p class="stop-blurb">Scandinavia's largest church dome, lavishly frescoed and free to step inside, two minutes from Amalienborg on the same grand axis.</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Marble+Church+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
+  </div>
+</div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Scandinavia's largest church dome nearly never happened. The first stone went down in <strong>1749</strong>, the royal money ran dry, and the ruin stood open to the sky for almost <strong>150 years</strong> — until a private financier finally closed the dome in 1894.</span></div>
+<div class="prose"><p>Time the light now and head for the old star-fort at the water's edge.</p></div>
+<div class="stop has-photo" id="stop-cph-mermaid-kastellet"><img class="stop-photo" src="photos/73065ffcc51d90002e1e414595529286.webp" loading="lazy" referrerpolicy="no-referrer" alt="Little Mermaid &amp; Kastellet" onerror="this.style.display='none'">
+  <div class="stop-body">
+    <div class="stop-top"><span class="stop-idx">6</span><p class="stop-name">Little Mermaid &amp; Kastellet</p>
+      <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
+    
+    <p class="stop-blurb">The classic harbour loop past the Gefion Fountain and the star-shaped Kastellet fortress out to the Little Mermaid on her rock.</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Little+Mermaid+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
+  </div>
+</div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Kastellet took its first soldiers in <strong>1664</strong> and never really stopped — it's still a working military post, and one of the best-preserved star fortresses in northern Europe. Joggers lap the grass ramparts past the sentries and the old windmill.</span></div>
+<div class="prose"><p>Out past the ramparts, on her rock, waits the famous bronze — smaller than you expect, and best met in exactly this light. Her whole story, and the strange boy from Odense who dreamed her up, is below.</p></div>
 <details class="topic" id="topic-little-mermaid-and-andersen"><summary><span class="ttl">Story</span><span class="t-title">The Little Mermaid, and the boy who dreamed her</span><span class="t-chev">›</span></summary><div class="prose"><p>In 1819 a gangly, poor shoemaker's son stepped off a coach from Odense with almost no money and a head full of impossible plans. He was fourteen. He wanted to be a singer, an actor, a poet — anything, really, so long as it was grand. Copenhagen mostly laughed at him. Then Hans Christian Andersen learned to write the strangest, truest little stories anyone had ever read, and the laughing stopped.</p>
 <p>You know the stories even if you think you don't: <em>The Little Mermaid</em>, <em>The Ugly Duckling</em>, <em>The Emperor's New Clothes</em>, <em>The Snow Queen</em>. They came out of this city, and for eighteen years they came out of <strong>Nyhavn</strong> specifically — the candy-coloured canal you'll walk right past. Andersen kept returning to the same quay, living at number 20 as a young man, then for years at 67, and finally at 18 near the end of his life in 1875. The man practically wrote the harbour, then lived on it.</p>
 <h3>Her, out on the rock</h3>
 <p>The statue is his most famous child, though he never saw it. <strong>The Little Mermaid</strong> was cast in bronze by sculptor Edvard Eriksen and unveiled in 1913, long after Andersen's death. It exists because brewing magnate Carl Jacobsen — the Carlsberg heir — watched a ballet of the tale, fell for it, and paid to make it permanent. The ballerina Ellen Price modelled the face; Eriksen's own wife, Eline, posed for the body.</p>
 <p>Here is the honest part. She is small. At barely over a metre she is almost comically smaller than the postcards promise, and first-timers reliably say so out loud. She has also had a rough century: beheaded twice, had an arm sawn off, been doused in paint again and again, and in 2003 blown clean off her rock into the harbour. She keeps coming back. There's something very Danish in that quiet, battered persistence.</p>
 <p>So why make the walk? Because the walk <em>is</em> the point. You reach her through <strong>Kastellet</strong>, a star-shaped old citadel of grass ramparts, a windmill and still water — and if you time it for the long golden-blue hour of a December afternoon, the light does what no photo of the statue ever will. Go for the going. She's just the turnaround.</p></div></details>
-<div class="prose"><p>Follow the water to the royal square, four rococo palaces round an octagonal court.</p></div>
-<div class="stop has-photo" id="stop-cph-amalienborg"><img class="stop-photo" src="photos/e8b7f969d445293271ea694d3b87235f.webp" loading="lazy" referrerpolicy="no-referrer" alt="Amalienborg" onerror="this.style.display='none'">
-  <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Amalienborg</p>
-      <span class="stop-badges"><span class="badge">🏛 sight</span></span></div>
-    <p class="stop-blurb">the royal family's winter residence: 4 rococo palaces round an</p>
-    <div class="stop-links"><a href="https://maps.google.com/?q=Amalienborg+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
-  </div>
-</div>
-<div class="prose"><p>At noon the bearskinned King's Life Guard marches from Rosenborg to change the watch, a drill kept since the 1600s; if lunch ran long, the sentries stand their boxes all day. Turn around and the square aims at an enormous green dome.</p></div>
-<div class="stop" id="stop-cph-marble-church">
-  <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">5</span><p class="stop-name">Marble church</p>
-      <span class="stop-badges"><span class="badge">🏛 sight</span></span></div>
-    <p class="stop-blurb">Scandinavia's largest dome, lavish</p>
-    <div class="stop-links"><a href="https://maps.google.com/?q=Marble+Church+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
-  </div>
-</div>
-<div class="prose"><p>Scandinavia's largest dome nearly never happened: the first stone went down in 1749, the money ran dry, and the ruin stood open to the sky for almost 150 years.</p>
-<p>Time the light now — the sun sets at 15:40 — and head for the old star-fort at the water's edge.</p></div>
-<div class="stop has-photo" id="stop-cph-mermaid-kastellet"><img class="stop-photo" src="photos/73065ffcc51d90002e1e414595529286.webp" loading="lazy" referrerpolicy="no-referrer" alt="Mermaid kastellet" onerror="this.style.display='none'">
-  <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">6</span><p class="stop-name">Mermaid kastellet</p>
-      <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">The canonical waterfront loop: Nyhavn -&gt; Opera view -&gt; Gefion Fountain -&gt;</p>
-    <div class="stop-links"><a href="https://maps.google.com/?q=Little+Mermaid+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
-  </div>
-</div>
-<div class="prose"><p>The citadel took its first soldiers in 1664 and the army never quite left. Out on her rock, the famous bronze was cast in 1913 — a ballerina's face, the sculptor's wife's body. She's smaller than you expect; everyone's briefly disappointed, then charmed.</p>
-<p>Dark comes early; grab a taxi across town — tonight you eat before you shop, and underground.</p></div>
+<div class="prose"><p>Tonight you eat before you shop — and underground.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Taxi the long leg from the Mermaid to dinner — it's a dark 40-minute trudge otherwise. Copenhagen cabs all take cards, and <strong>Bolt</strong> works here (Uber doesn't). Save your feet for the shops.</span></div>
 <div class="stop" id="stop-cph-puk-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">7</span><p class="stop-name">Puk dinner</p>
+    <div class="stop-top"><span class="stop-idx">7</span><p class="stop-name">Restaurant Puk</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">DAY 1 DINNER.</p>
+    <p class="stop-when">🕐 Tue 22 Dec · 17:30–19:30 · easyTable</p>
+    <p class="stop-blurb">A candlelit cellar institution with history back to 1750 — brick vaults, timber beams and classic Danish cooking near Slotsholmen.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Puk+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=puk-confirmation.png.enc">📄 Ticket</a><a href="https://www.restaurantpuk.dk/en/" target="_blank" rel="noopener">Change/cancel ↗</a><a href="https://www.restaurantpuk.dk/en/" target="_blank" rel="noopener">Official ↗</a></div>
   </div>
 </div>
 <div class="prose"><p>Back at street level, drift to the square where the season still lives.</p></div>
 <div class="stop" id="stop-cph-winter-wonderland">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">8</span><p class="stop-name">Winter wonderland</p>
+    <div class="stop-top"><span class="stop-idx">8</span><p class="stop-name">Winter Wonderland market</p>
       <span class="stop-badges"><span class="badge">✨ seasonal</span></span></div>
-    <p class="stop-blurb">the one street Christmas market</p>
+    
+    <p class="stop-blurb">Copenhagen's last Christmas market of the season — an ice rink and gløgg stalls on Kongens Nytorv by Hotel d'Angleterre's famous lit facade.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Kongens+Nytorv+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
 <details class="topic" id="topic-danish-design"><summary><span class="ttl">Story</span><span class="t-title">Why the Danes Own the Light</span><span class="t-chev">›</span></summary><div class="prose"><p>A country of six million people somehow set the terms for what the modern world considers a beautiful chair, a well-made lamp, a civilised room. Walk into almost any thoughtful café, hotel, or apartment on earth and a piece of Denmark is probably already there. The question Dora will keep asking all week is: why <em>here</em>?</p>
 <p>The short answer is a temperament. Danish Modern never chased the chilly perfection of other mid-century movements. Its gods were craftsmen first — Kaare Klint, who taught designers to measure the actual human body before drawing a single line; Hans Wegner, who could make an oak joint look like a kindness; Finn Juhl, the sculptor of the group; Børge Mogensen, the honest one. Their mission was "functionalism with warmth": furniture that works, made of materials you want to touch. The presiding genius was Arne Jacobsen — architect of the Egg and the Swan (both born for the SAS Royal Hotel here in Copenhagen), the three-legged Ant, and the Series 7, quietly the best-selling chair Scandinavia has ever produced. You have sat in one. Everyone has.</p>
 <h3>The thing to actually notice: the light</h3>
-<p>Here is where this trip gets specific for you. In a country this dark — the sun gives up by mid-afternoon in December — light is not decoration, it is survival, and the Danes turned it into an art form.</p>
+<p>Here is where this trip gets specific for you. In a country this dark in winter, light is the most important material in the room — and the Danes treat it that way.</p>
 <p>The patron saint is Poul Henningsen. In 1925 he began working with the Copenhagen firm Louis Poulsen on a radical idea: a lamp you could look straight at without flinching. His three-shade PH system, drawn from a logarithmic spiral, hides the bulb completely and bounces every ray off a surface first — matte insides to soften it, warmer undersides to flatter your skin. You see the glow, never the source. The PH 5 pendant hanging over half the dinner tables in Denmark is the same instinct made permanent.</p>
 <p>Once you start looking, the obsession is everywhere. Le Klint's lampshades, hand-pleated by folders in Odense since the craft became a family pastime a century ago — no two creases machine-made. Verner Panton firing pop colour and the mushroom-domed Flowerpot into the mix. The younger house &amp;Tradition carrying it forward. And for heritage ballast, Royal Copenhagen's hand-painted blue fluted porcelain, three brushstroke waves under every piece since 1775.</p>
 <p>It all points back to one word you'll hear constantly: <em>hygge</em>. The Danish love of soft, low, warm pools of light is the exact same instinct as the candle on the table. Dim the overheads, light the corners, make the dark cosy instead of fighting it. Every good lamp here is a small argument against the winter — which is why they make the best ones in the world.</p></div></details>
 <div class="prose"><p>Then the real reason Dora crossed a continent: the lamps.</p></div>
 <div class="stop" id="stop-cph-lighting">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">9</span><p class="stop-name">Lighting</p>
+    <div class="stop-top"><span class="stop-idx">9</span><p class="stop-name">Designer lighting (HAY · Le Klint · Louis Poulsen)</p>
       <span class="stop-badges"><span class="badge">🛍 shopping</span></span></div>
-    <p class="stop-blurb">PH lamps, &amp;Tradition, Gubi, Le Klint, etc.</p>
+    
+    <p class="stop-blurb">Danish lamp heaven in a five-minute radius around Amagertorv — PH classics, folded Le Klint shades, HAY and a whole lighting floor at Illums Bolighus.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Illums+Bolighus+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://www.louispoulsen.com/en/about-us/visit-us/stores/copenhagen-store" target="_blank" rel="noopener">Louis Poulsen store ↗</a><a href="https://www.leklint.com/pages/brand-stores" target="_blank" rel="noopener">Le Klint ↗</a></div>
   </div>
 </div>
 <div class="prose"><p>Two grand stores bookend the square, open late.</p></div>
 <div class="stop" id="stop-cph-magasin">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">10</span><p class="stop-name">Magasin</p>
+    <div class="stop-top"><span class="stop-idx">10</span><p class="stop-name">Magasin du Nord</p>
       <span class="stop-badges"><span class="badge">🛍 shopping</span></span></div>
-    <p class="stop-blurb">grand historic department store ON Kongens Nytorv, exactly</p>
+    
+    <p class="stop-blurb">The grand old department store on Kongens Nytorv — Danish fashion from Ganni to Mads Nørgaard plus warm layers, open late.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Magasin+du+Nord+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://www.magasin.dk/forretning/?storeID=1059" target="_blank" rel="noopener">Store page/hours ↗</a></div>
   </div>
 </div>
-<div class="prose"><p>A nice loop to close: this building was once the Hotel du Nord, where a young Andersen boarded in an attic above the Royal Theatre — the same dreamer whose mermaid you met at dusk.</p></div>
+<div class="prose"><p>A nice loop to close: this building was once the Hotel du Nord, where a young Andersen boarded in an attic overlooking the Royal Theatre — the same dreamer whose mermaid you met at dusk.</p></div>
 <div class="stop" id="stop-cph-illum">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">11</span><p class="stop-name">Illum</p>
+    <div class="stop-top"><span class="stop-idx">11</span><p class="stop-name">ILLUM department store</p>
       <span class="stop-badges"><span class="badge">🛍 shopping</span></span></div>
-    <p class="stop-blurb">upscale glass-atrium department store on Strøget, ~5 min down Østergade</p>
+    
+    <p class="stop-blurb">The upscale glass-atrium department store on Strøget — the single best read of the Danish designer landscape, five minutes from Magasin.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=ILLUM+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://illum.dk/stories/cosmic-christmas-i-illum/" target="_blank" rel="noopener">Christmas hours ↗</a></div>
   </div>
 </div>
 <div class="prose"><p>When your feet mutiny, the Metro is one stop home.</p></div>
   
-  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">La glace</span><span class="chip">Rundetarn</span></div></details>
+  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">La Glace</span><span class="chip">Rundetarn</span></div></details>
 </div>
 <div class="day" id="day-dec23">
   <div class="day-head">
@@ -439,44 +492,51 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   </div>
   
   <div class="prose"><p>Today the city empties onto the trains. December 23 is the day every Dane travels home for Christmas, so you join the migration up the coast — a direct 40-minute run along the Øresund, Sweden sliding past the far shore, to a museum that most people will tell you is the real reason to come to Denmark at all.</p>
-<p>Go early, and walk the sculpture garden first while the low winter sun holds. Knud W. Jensen opened Louisiana in 1958 in an old seaside villa, wanting somewhere Danes could simply <em>live</em> with modern art rather than file past it — which is why the glass corridors wander out among the trees and the water instead of boxing you in. The Giacomettis watch the sea; Calder's mobiles turn over the lawn. Today is your only window: it is shut tight December 24 through 26.</p>
-<p>One fun thing to carry home: the name has nothing to do with the American state. The 1855 landowner married three women, all named Louise.</p></div>
+<p>Knud W. Jensen opened Louisiana in 1958 in an old seaside villa, wanting somewhere Danes could simply <em>live</em> with modern art rather than file past it — which is why the glass corridors wander out among the trees and the water instead of boxing you in. The Giacomettis watch the sea; Calder's mobiles turn over the lawn.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Today is the only window — Louisiana shuts tight Dec 24–26. Go at opening and walk the <strong>sculpture garden first</strong>: by early afternoon the low sun has already left the lawn.</span></div>
 <div class="stop has-photo" id="stop-cph-louisiana"><img class="stop-photo" src="photos/f742df93137afde1d9f603fc141a822e.webp" loading="lazy" referrerpolicy="no-referrer" alt="Louisiana" onerror="this.style.display='none'">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Louisiana</p>
       <span class="stop-badges"><span class="badge">🎨 art</span></span></div>
-    <p class="stop-blurb">world-class modern art in a low</p>
+    
+    <p class="stop-blurb">World-class modern art in low glass galleries threading through a seaside sculpture garden that looks across the sound to Sweden.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Louisiana+Museum+of+Modern+Art" target="_blank" rel="noopener">📍 Map</a><a href="https://louisiana.dk/en/plan-your-visit/opening-hours/" target="_blank" rel="noopener">Hours ↗</a></div>
   </div>
 </div>
-<div class="prose"><p>Back in town by late afternoon, dusk already falling, duck into Copenhagen's oldest patisserie — 1870, all marble and mahogany. Order the Sportskage: whipped cream, crushed nougat and caramelised puffs, invented here in 1891 to toast the opening night of a play called <em>Sportsmænd</em>. A cake born as a theatre review.</p></div>
-<div class="stop has-photo" id="stop-cph-la-glace"><img class="stop-photo" src="photos/6c94bfa7d3e37a157da65acf83194a58.webp" loading="lazy" referrerpolicy="no-referrer" alt="La glace" onerror="this.style.display='none'">
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The name has nothing to do with the American state. The estate's 19th-century owner married three times — and all three wives were named <strong>Louise</strong>. Jensen kept the joke.</span></div>
+<div class="prose"><p>Back in town by late afternoon, dusk already falling, duck into Copenhagen's oldest patisserie — 1870, all marble and mahogany.</p></div>
+<div class="stop has-photo" id="stop-cph-la-glace"><img class="stop-photo" src="photos/6c94bfa7d3e37a157da65acf83194a58.webp" loading="lazy" referrerpolicy="no-referrer" alt="La Glace" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">La glace</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">La Glace</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">Copenhagen's grand historic patisserie</p>
+    
+    <p class="stop-blurb">Copenhagen's grande-dame patisserie since 1870, piling whipped-cream Sportskage and Othello cake high in marble-and-mahogany café rooms.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Conditori+La+Glace+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://laglace.dk/besoeg-la-glace/aabningstider/" target="_blank" rel="noopener">Hours ↗</a></div>
   </div>
 </div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Order the <strong>Sportskage</strong>: whipped cream, crushed nougat and caramelised choux puffs, invented here in 1891 to toast the opening night of a play called <em>Sportsmænd</em>. A cake born as a theatre review.</span></div>
 <div class="prose"><p>A short stroll away, the lamps. This is Dora's wavelength — the glow of a Poulsen, the folded paper of a Le Klint.</p></div>
 <a class="topic-ref" href="#topic-danish-design">✦ The story: Why the Danes Own the Light ›</a>
 <div class="stop">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Lighting</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Designer lighting (HAY · Le Klint · Louis Poulsen)</p>
       <span class="stop-badges"><span class="badge">🛍 shopping</span></span></div>
-    <p class="stop-blurb">PH lamps, &amp;Tradition, Gubi, Le Klint, etc.</p>
+    
+    <p class="stop-blurb">Danish lamp heaven in a five-minute radius around Amagertorv — PH classics, folded Le Klint shades, HAY and a whole lighting floor at Illums Bolighus.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Illums+Bolighus+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://www.louispoulsen.com/en/about-us/visit-us/stores/copenhagen-store" target="_blank" rel="noopener">Louis Poulsen store ↗</a><a href="https://www.leklint.com/pages/brand-stores" target="_blank" rel="noopener">Le Klint ↗</a></div>
   </div>
 </div>
 <div class="prose"><p>Then gin, in the city's only bar devoted to it: snug, lamplit rooms and a wall of bottles to taste across.</p></div>
 <div class="stop" id="stop-cph-gin-bar">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Gin bar</p>
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">The Bird &amp; The Churchkey</p>
       <span class="stop-badges"><span class="badge">🍸 bar</span></span></div>
-    <p class="stop-blurb">DORA'S GIN (杜松子烈酒 = gin).</p>
+    
+    <p class="stop-blurb">The city's only dedicated gin bar — up to a hundred gins poured in cosy living-room nooks canal-side at Gammel Strand.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=The+Bird+and+The+Churchkey+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://thebird.dk/" target="_blank" rel="noopener">Official ↗</a></div>
   </div>
 </div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Ask for something <strong>Danish</strong> — the wall holds Nordic gins you won't see at home — and let the bartender pick the tonic. Happy hour runs to eight, which in December already feels like deep night.</span></div>
 <div class="prose"><p>Dinner needs no plan tonight. This is the last fully open evening before the city closes, so wander the cobbled Latin Quarter lanes and let a warm window pull you in.</p></div>
 <details class="topic" id="topic-nordic-food"><summary><span class="ttl">Story</span><span class="t-title">How to Eat Copenhagen (Without a Reservation)</span><span class="t-chev">›</span></summary><div class="prose"><p>Copenhagen has a reputation as a shrine to fine dining, and you can safely leave that reputation to the people who flew in for it. The food you actually want here is cheaper, older and better suited to a cold afternoon: bread, butter, fish, pastry, a sausage eaten standing up. Here's the map.</p>
 <h3>Smørrebrød — the open sandwich, taken seriously</h3>
@@ -490,9 +550,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <p>As for <strong>Noma</strong> and the whole New Nordic movement: yes, a 2004 manifesto and a little restaurant by René Redzepi genuinely rewired how the world thinks about Scandinavian food, and the city is better fed for it. You do not need a table there to taste the legacy — it's in the bakeries and the food halls, in the respect for rye and berry and smoke. So point yourselves at a <strong>food hall, a bakery, or a market</strong> and graze. That's where this city actually eats.</p></div></details>
 <div class="stop" id="stop-cph-latin-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">5</span><p class="stop-name">Latin dinner</p>
+    <div class="stop-top"><span class="stop-idx">5</span><p class="stop-name">Latin Quarter dinner wander</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">DEC 23 DINNER-WANDER ZONE (no booking — stroll &amp; pick).</p>
+    
+    <p class="stop-blurb">Dinner the relaxed way — wander the cobbled Latin Quarter and Strædet lanes and pick whichever bistro, wine bar or pizza place looks right.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Larsbjornsstraede+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
@@ -507,20 +568,22 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   
   <div class="prose"><p>This is the day Denmark has been counting down to. Not tomorrow — <em>today</em>. Juleaften, Christmas Eve, is the main event, and you can feel the city winding down toward it from the moment you step out: fewer people, shorter tempers in the shops, a low hum of everyone finishing their errands before the doors close for good. By mid-afternoon Copenhagen will go quiet in a way you rarely see a capital go quiet. So the shape of the day is simple — a gentle local morning, a stock-up run, then the long candlelit dinner that is the whole point.</p>
 <p>Start with cake, because you can only have it this morning.</p></div>
-<div class="stop has-photo"><img class="stop-photo" src="photos/6c94bfa7d3e37a157da65acf83194a58.webp" loading="lazy" referrerpolicy="no-referrer" alt="La glace" onerror="this.style.display='none'">
+<div class="stop has-photo"><img class="stop-photo" src="photos/6c94bfa7d3e37a157da65acf83194a58.webp" loading="lazy" referrerpolicy="no-referrer" alt="La Glace" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">La glace</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">La Glace</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">Copenhagen's grand historic patisserie</p>
+    
+    <p class="stop-blurb">Copenhagen's grande-dame patisserie since 1870, piling whipped-cream Sportskage and Othello cake high in marble-and-mahogany café rooms.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Conditori+La+Glace+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="https://laglace.dk/besoeg-la-glace/aabningstider/" target="_blank" rel="noopener">Hours ↗</a></div>
   </div>
 </div>
 <div class="prose"><p>With sugar in you and the grey pressing down, give your feet a rest and see the city from the water instead — heated, covered, no effort required.</p></div>
 <div class="stop" id="stop-cph-canal-tour">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Canal tour</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Canal tour (Netto-Bådene)</p>
       <span class="stop-badges"><span class="badge">🏛 sight</span></span></div>
-    <p class="stop-blurb">city from the water (Opera, Little Mermaid,</p>
+    
+    <p class="stop-blurb">An hour on a heated boat through the harbour and canals — Opera, Little Mermaid and Christianshavn gliding past from water level; just walk up and hop on.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Netto-Badene+Nyhavn+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
@@ -529,7 +592,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Christianshavn</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">Christianshavn canal quarter ("little Amsterdam") + the quiet Christianshavns</p>
+    
+    <p class="stop-blurb">The hotel's own canal quarter — houseboats, ramparts and cobbled lanes that locals call the loveliest corner of the city.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Christianshavn+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
@@ -539,12 +603,14 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <p>On the eastern edge sits <strong>Freetown Christiania</strong>, and there's nothing else quite like it. In 1971 squatters walked into an abandoned naval barracks, declared the place a self-governing free town, and — improbably — never left. Half a century on it's still here: car-free lanes, hand-built houses, murals, workshops, music, a famously stubborn collective idealism.</p>
 <p>For decades its contradiction lived on one lane, <strong>Pusher Street</strong>, where hash was sold openly from stalls. The trade drew gangs and, eventually, gunfire — and after fatal shootings the Christianites themselves decided they'd had enough. In April 2024, residents dug the street up with their own hands, down to bare sand, to break the market for good. It was their choice, not a police raid, and it tells you something about the place.</p>
 <p>Walking through now, it's calmer and still utterly singular — part village, part art project, part protest that never ended. One rule matters: respect the <strong>no-photo</strong> signs, especially on and around the old Pusher Street. Put the phone away, keep your eyes up, and just let it be strange. It's a ten-minute stroll from your bed.</p></div></details>
-<div class="prose"><p>Now the practical bit, and it's not optional. Tomorrow — Christmas Day — <em>everything</em> shuts, supermarkets included. So you shop today, while you still can. Think self-catered Dec 25 lunch: bread, cheese, the knækbrød Dora's been after, something to drink. Buy things that keep.</p></div>
+<div class="prose"><p>Now the practical bit, and it's not optional.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Tomorrow — Christmas Day — <em>everything</em> shuts, supermarkets included, and today they close early. Shop this morning for a self-catered Dec 25 lunch: bread, cheese, the knækbrød Dora's been after, something to drink. Buy things that keep without a fridge.</span></div>
 <div class="stop" id="stop-cph-fotex">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Fotex</p>
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">føtex City</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">the CLOSEST supermarket to the</p>
+    
+    <p class="stop-blurb">The supermarket two minutes down Strandgade — bread, cheese, knækbrød and picnic things before the city closes for Christmas Day.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=f%C3%B8tex+City+Kr%C3%B8yers+Plads+Strandgade+83" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
@@ -553,13 +619,16 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">5</span><p class="stop-name">Lagkagehuset</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">Lagkagehuset (Torvegade 45, Christianshavn) — the hotel's nearest good bakery,</p>
+    
+    <p class="stop-blurb">The original Lagkagehuset on Torvegade, four minutes away — kanelsnegle, tebirkes and proper rye bread for slow holiday mornings.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Lagkagehuset+Torvegade+45+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The whole chain is named for this spot: the 1930s functionalist block that housed the original bakery is nicknamed <em>Lagkagehuset</em> — "the layer-cake house" — for its stacked white bands. You're buying bread at the mother ship.</span></div>
 <div class="prose"><p>Then home to change, and over to the Amager side by quarter past five — because the evening is the part Danes would tell you is the <em>real</em> Christmas.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Danes burn more candles per person than anyone in Europe — about <strong>six kilos a year</strong>. Tonight you'll see why: step out after dinner and every window in the city holds a small flame.</span></div>
 <details class="topic" id="topic-danish-christmas-hygge"><summary><span class="ttl">Story</span><span class="t-title">Hygge, and the Night the City Goes Quiet</span><span class="t-chev">›</span></summary><div class="prose"><p>You've probably met <em>hygge</em> already — it had a moment around 2016, when America published some twenty books about it in a single year and briefly tried to sell you candles, blankets and $60 wool socks as a philosophy of life. Ignore all of that. The word is older and plainer than its branding: it comes from a Norse root meaning <em>to think, to feel at ease</em>, and it names a feeling, not a product. Cosiness with a point to it. Warmth, soft light, good food, people you like, and nowhere else you'd rather be.</p>
-<p>Ask a Dane what hygge looks like and most will say the same thing: candles. In a country where the December sun clocks off by mid-afternoon, lighting a flame against the dark isn't decoration — it's a survival skill dressed up as a mood. You don't beat a Scandinavian winter. You make a small, glowing room and dare it to come in.</p>
+<p>Ask a Dane what hygge looks like and most will say the same thing: candles. In a country where December daylight is rationed, lighting a flame against the dark isn't decoration — it's a survival skill dressed up as a mood. You don't beat a Scandinavian winter. You make a small, glowing room and dare it to come in.</p>
 <h3>Juleaften — the real Christmas</h3>
 <p>Here's the thing to get right: in Denmark, Christmas <em>is</em> the 24th. <strong>Juleaften</strong>, Christmas Eve, is the main event — the 25th is mostly for leftovers and lying around. Through December the city warms up for it at the markets, with <strong>gløgg</strong> (mulled red wine spiked with a little spirit, poured over raisins and almonds) and <strong>æbleskiver</strong>, warm spherical pancake-puffs you dip in jam and sugar. Offices hold their <strong>julefrokost</strong>, a "Christmas lunch" that is a long, loud institution of herring, snaps (caraway aquavit) and the Danish excuse that <em>the fish must have something to swim in</em>.</p>
 <p>Then the 24th arrives and the city turns inward. Shops shutter by early afternoon, the streets empty, and the whole country disappears into living rooms. Families eat a long dinner — roast duck or <strong>flæskesteg</strong> (pork with crackling), caramelised potatoes, sweet-sour red cabbage — and some still clip <em>real</em> lit candles to the tree and dance around it singing.</p>
@@ -567,9 +636,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <p>Step outside that night and you'll find a capital gone silent and golden, every window holding a flame. You won't be at anyone's table — but you'll feel it, and that's the whole point of being here now.</p></div></details>
 <div class="stop" id="stop-cph-kareten-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">6</span><p class="stop-name">Kareten dinner</p>
+    <div class="stop-top"><span class="stop-idx">6</span><p class="stop-name">Restaurant Kareten</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">CHRISTMAS EVE DINNER.</p>
+    <p class="stop-when">🕐 Thu 24 Dec · 17:30 single seating · 2 tickets paid</p>
+    <p class="stop-blurb">A warm neighbourhood classic on Amager serving its traditional Christmas Eve feast — roast duck and crackling pork with all the trimmings, drinks included.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Kareten+Holl%C3%A6nderdybet+1+K%C3%B8benhavn" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=kareten-ticket-1.pdf.enc">📄 Ticket 1</a><a href="tickets.html?f=kareten-ticket-2.pdf.enc">📄 Ticket 2</a></div>
   </div>
 </div>
@@ -588,327 +658,559 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Christianshavn</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">Christianshavn canal quarter ("little Amsterdam") + the quiet Christianshavns</p>
+    
+    <p class="stop-blurb">The hotel's own canal quarter — houseboats, ramparts and cobbled lanes that locals call the loveliest corner of the city.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Christianshavn+Copenhagen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The stillness is statutory: Denmark's shop-closing law, the <em>lukkelov</em>, keeps nearly all retail dark on Christmas Day. Restaurants and amusement gardens are exempt — hence tonight's plan.</span></div>
 <div class="prose"><p>Lunch is whatever you clever people stashed yesterday before føtex locked its doors — knækbrød snapping under cheese, a bag of bakery pastries going soft and sweet, eaten at the window or on a cold bench on the rampart with gloved hands. No restaurant, no fuss. Very Danish, actually: Christmas Day here is for staying in and grazing.</p>
-<p>As the light starts to go — and it goes early, around half past three — you head for the one place in Copenhagen that is gloriously, defiantly awake.</p></div>
+<p>As the light starts to go, you head for the one place in Copenhagen that is gloriously, defiantly awake.</p></div>
 <details class="topic" id="topic-tivoli-and-danish-christmas"><summary><span class="ttl">Story</span><span class="t-title">Tivoli, and the Glowing Heart of a Danish Christmas</span><span class="t-chev">›</span></summary><div class="prose"><p>In 1843 a young officer named Georg Carstensen talked King Christian VIII into letting him build a pleasure garden on the edge of the city. His pitch, the story goes, was gloriously cynical: <em>"When people amuse themselves, they forget politics."</em> The king bought it. Nearly two centuries later Tivoli is still open, still charming, and still — one suspects — keeping everyone too happy to riot. It is one of the oldest operating amusement parks on earth.</p>
 <p>What makes it magic is that nobody ever tried to make it look real. Tivoli is hand-built fantasy — pagodas, fairy-lit pavilions, a Moorish palace, lakes, a theatre, all stitched together with tens of thousands of lights. A young American named Walt Disney came through in the 1950s, took notes, and went home to build Disneyland; the themed "lands" and the whole idea of an engineered wonderland trace straight back to this garden. Ride the Rutschebanen if you do nothing else: a wooden scenic-railway coaster from 1914, still running, still with a brakeman sitting mid-train riding every single lap, slowing the drops by hand. It is one of only a handful left in the world that works this way.</p>
 <h3>Jul i Tivoli</h3>
 <p>Then there is Christmas, which is when Tivoli stops being an amusement park and becomes the beating heart of the city. From mid-November the gardens are buried under thousands of lights and tens of thousands of ornaments, wooden market stalls go up between the rides, an ice rink appears, and the whole place smells of roasting almonds and spice.</p>
-<p>This matters more than it sounds. Copenhagen essentially closes on the 24th and 25th — shutters down, streets quiet, everyone home with family. Tivoli is the rare thing still alive and glowing on Christmas Day itself. You walk in, buy a paper cup of <em>gløgg</em> (mulled wine, with raisins and chopped almonds waiting at the bottom and a little spoon to fish them out), grab a plate of <em>æbleskiver</em>, and wander.</p>
-<p>Come as the afternoon light fails — which, this far north in December, is early. That is the moment to arrive: the sky going deep blue, every lamp and garland switching on at once, the whole fantasy flaring to life against the dark. Stand there with something warm in your hands. This is the Copenhagen Christmas people mean when they say the word.</p></div></details>
-<div class="prose"><p>Aim to be through the gates around half past two, so you catch the switch from dusk to full illumination. Walk it slowly: the market stalls, the smell of gløgg and frying æbleskiver, the rides looping overhead against a navy sky.</p></div>
-<div class="stop has-photo" id="stop-cph-tivoli"><img class="stop-photo" src="photos/cd0778a3256193e3cccab6168a91b87d.webp" loading="lazy" referrerpolicy="no-referrer" alt="Tivoli" onerror="this.style.display='none'">
+<p>Tivoli is the rare thing in Copenhagen still alive and glowing on Christmas Day itself, while the rest of the city sleeps off its juleaften. You walk in, buy a paper cup of <em>gløgg</em> (mulled wine, with raisins and chopped almonds waiting at the bottom and a little spoon to fish them out), grab a plate of <em>æbleskiver</em>, and wander.</p>
+<p>Come as the afternoon light fails: the sky going deep blue, every lamp and garland switching on at once, the whole fantasy flaring to life against the dark. Stand there with something warm in your hands. This is the Copenhagen Christmas people mean when they say the word.</p></div></details>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Be through the gates by <strong>half past two</strong>: the lights come up against a deep-blue sky about an hour later, and that switch-on half-hour is the best thing Tivoli does all day.</span></div>
+<div class="prose"><p>Walk it slowly: the market stalls, the smell of gløgg and frying æbleskiver, the rides looping overhead against a navy sky.</p></div>
+<div class="stop has-photo" id="stop-cph-tivoli"><img class="stop-photo" src="photos/cd0778a3256193e3cccab6168a91b87d.webp" loading="lazy" referrerpolicy="no-referrer" alt="Tivoli Gardens" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Tivoli</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Tivoli Gardens</p>
       <span class="stop-badges"><span class="badge">✨ seasonal</span></span></div>
-    <p class="stop-blurb">the city's Christmas heart: illuminated garden, rides,</p>
+    <p class="stop-when">🕐 Thu 25 Dec · 2× entry bought (QR) · gardens 11:00–23:00 · fireworks ~20:45</p>
+    <p class="stop-blurb">The city's Christmas heart — an illuminated winter garden of rides, market huts and gløgg, with evening fireworks on Christmas night.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Tivoli+Gardens+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=tivoli-tickets.pdf.enc">📄 Ticket</a><a href="https://www.tivoli.dk/en/programme/events/christmas-fireworks" target="_blank" rel="noopener">Official (Christmas) ↗</a></div>
   </div>
 </div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Follow the burnt-caramel smell to a <em>brændte mandler</em> stand — sugar-roasted almonds in a paper cone, the classic Danish market pocket-warmer. You'll eat them too fast; everyone does.</span></div>
 <div class="prose"><p>When hunger lands, you don't even leave the garden — dinner is booked a few lantern-lit steps away.</p></div>
 <div class="stop" id="stop-cph-groften-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Groften dinner</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Grøften (Tivoli)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">DEC 25 DINNER.</p>
+    <p class="stop-when">🕐 Thu 25 Dec · 17:30, table to 19:45 · conf #499378</p>
+    <p class="stop-blurb">Tivoli's beloved garden restaurant under the covered Pergolaen colonnade — a Christmas à la carte dinner steps from the fireworks viewing spot.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Groften+Tivoli+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=groften-confirmation.png.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Grøften — "the Ditch" — has fed Tivoli-goers since <strong>1874</strong>, and for a century it was the canteen of Danish actors and revue stars between shows. Half the framed faces on the walls once ate exactly where you're sitting.</span></div>
 <div class="prose"><p>Then don't drift home. Around a quarter to nine the sky over the gardens cracks open with fireworks — a Tivoli Christmas tradition. Find a spot out front near the Nimb's white minarets, breath fogging, and watch the whole still day end in colour.</p></div>
   
   <details class="cands"><summary>also considered (4)</summary><div class="list"><span class="chip">Xmas lunch</span><span class="chip">St albans</span><span class="chip">Cph zoo</span><span class="chip">Lagkagehuset</span></div></details>
 </div>
 <div class="region" id="region-lofoten">
-  <div class="kicker">Lofoten</div>
+  <div class="kicker">Part Two</div>
   <h2>Lofoten</h2>
-  
-  
+  <p class="lede">Arctic islands where the sea refuses to freeze, daylight is one long blue hour, and the sky — when it's clear — does the entertaining.</p>
+  <div class="prose"><p>Copenhagen was the warm, candlelit act. This is the wild one — the part of the trip you'll be describing to people for years.</p>
+<p>Lofoten is a chain of islands flung off Norway's north coast at 68° north, well above the Arctic Circle — roughly the latitude of northern Alaska. By the rules of geography it should be locked in ice. It isn't, and that's the first paradox to enjoy: the tail of the Gulf Stream presses warm Atlantic water against these shores, so the sea never freezes and midwinter hovers around zero. Nowhere else on Earth stays this mild this far north. You will stand on a shore, above the Arctic Circle, in late December, and the water will be moving.</p>
+<p>The second paradox is the light. You're inside the <strong>polar night</strong>: the sun stays below the horizon for your entire stay and won't climb back until early January, just after you've flown south. But polar night is not blackness. From about 10:00 to 14:30 the sky runs one slow, enormous twilight — rose, violet, and above all a deep glowing blue — and the snow throws every bit of it back at you. Call it four hours of the moody light photographers chase, draped over mountains that drop straight into the sea. Plan anything outdoors inside that window; the other twenty hours belong to lamps — and, possibly, to the aurora.</p>
+<p>Third: the bones of every village here are fish. Each winter the <em>skrei</em> — Arctic cod — migrate down from the Barents Sea to spawn, and for a thousand years coastal Norway rowed here to meet them. That history is still standing all around you: the red <strong>rorbuer</strong>, fishermen's cabins on stilts at the waterline, and the bare wooden racks waiting for the next catch to hang and dry.</p></div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">The first rorbuer — the red fishermen's cabins on stilts at every harbour — are credited to King Øystein around 1120, built so the thousands of farmers who rowed in for the winter cod season had somewhere dry to sleep. The name means "rowing dwelling."</span></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Those wooden A-frames you'll see everywhere are stockfish racks. Cod hung there dries in the cold sea air until spring, and most of it ships to Italy — a trade going back to a shipwrecked Venetian captain in the 1430s.</span></div>
+<div class="prose"><p>The shape of your days here is mercifully simple. Two driving days bookend four nights in a cabin on <strong>Vestvågøy</strong>, out in the scenic middle of the chain. No queues, no museum hours, no reservations — the middle days run on Dora's program, and the only timetable that matters is the light window and the cloud forecast. After five days of city walking, that is exactly the point.</p></div>
 </div>
 <div class="day" id="day-dec26">
   <div class="day-head">
-    <span class="day-date">Sat Dec 26</span>
+    <span class="day-date">Sat Dec 26</span><span class="day-title">Into the polar night</span>
     <a class="map-link" href="#" onclick="return viewOnMap('dec26')">Map ›</a>
   </div>
-  <p class="draft">— narrative coming —</p>
   
-  <div class="stop" id="stop-fly-cph-eve">
+  <div class="prose"><p>Today the trip changes species. You wake in a capital of 650,000 and go to sleep above the Arctic Circle, in a small blue town on a dark fjord, with your own car parked outside in the snow.</p>
+<p>The morning is simple: early breakfast, metro back out to the airport, no dawdling — it's a two-leg hop north with a terminal change in Oslo (bags are checked through; the card has the details).</p></div>
+<div class="stop" id="stop-fly-cph-eve">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Copenhagen → Evenes (via Oslo)</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Copenhagen → Evenes (SAS, via Oslo)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">✈️ flight</span></span></div>
-    <p class="stop-blurb">Dec 26 (Sat): Copenhagen -&gt; Evenes, VIA OSLO (not direct!), SAS, economy.</p>
+    <p class="stop-when">🕐 Dec 26 · SK452 CPH 10:00 → SK4094 → EVE 15:20 · leave hotel ~07:30</p>
+    <p class="stop-blurb">The SAS hop north with a change in Oslo, bags checked through — landing at Evenes in Arctic twilight.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Copenhagen+Airport" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=flight-cph-evenes.png.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="prose"><p>Set your head for this before you land: at 15:20 it will be <em>night</em>. Not dusk — night. This far north the light leaves around two in the afternoon, so you'll step into a small airport ringed by mountains you can't see. The trip's second act starts at the SIXT desk inside the terminal.</p></div>
 <div class="stop" id="stop-car-lofoten">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Ford Explorer EV (SIXT)</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">SIXT Ford Explorer EV (Evenes)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🚗 car</span></span></div>
-    <p class="stop-blurb">switched from the cancelled Hertz Yaris to an EV:</p>
+    <p class="stop-when">🕐 Pickup Dec 26 16:00 · return Dec 31 by ~13:30 · voucher 9742750284</p>
+    <p class="stop-blurb">An electric Ford Explorer SUV from the SIXT desk inside Evenes terminal — winter tyres, unlimited mileage and range to spare for the whole E10 run.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Harstad+Narvik+Airport+Evenes" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=sixt-ev-voucher.pdf.enc">📄 Ticket 1</a><a href="tickets.html?f=sixt-ev-rental-guide.pdf.enc">📄 Ticket 2</a></div>
   </div>
 </div>
+<details class="topic" id="topic-arctic-winter-driving"><summary><span class="ttl">Story</span><span class="t-title">Driving the Arctic in Winter — What Actually Matters</span><span class="t-chev">›</span></summary><div class="prose"><p>You've driven plenty. Here's what's different above the Arctic Circle, in rough order of how much it matters.</p>
+<p><strong>The tyres are better than you expect.</strong> Your rental comes on proper winter tyres — in northern Norway usually studded, which are legal here from mid-October to May and standard on every local car. They grip ice remarkably well, but they buy you margin, not immunity. The local rule translates simply: slow down more than feels necessary. If the car feels fine at 80, the surface is telling you nothing — ice doesn't announce itself through the steering wheel until it's late.</p>
+<p><strong>The EV part is normal here.</strong></p>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Roughly nine out of ten new cars sold in Norway are now electric, and the charging network runs all the way past the Arctic Circle. Driving an EV up here isn't an experiment — it's the local default.</span></div>
+<p>Cold does cost range — plan on losing a quarter to a third of it in deep winter, more with headwind and a hot cabin. The counters are easy: start big drives at full charge, preheat the car <em>while it's still plugged in</em> (that heat is free), and lean on seat and steering-wheel heating instead of blasting the fan. Your plan barely touches the public network anyway: charging at the Sortland hotel, charging at the cabin, and a longest leg comfortably inside one charge. The fast chargers along the E10 are the backup, not the plan.</p>
+<p><strong>Light discipline.</strong> You'll be driving in darkness or twilight all week. Headlights stay on at all times in Norway (it's the law, and the car does it anyway); the real skill is high beams — use them generously on empty road, dip early for oncoming traffic, and steer by the reflective snow poles that line every roadside. They are the road's edges when everything else is white or black.</p>
+<p><strong>The surface lies in specific places.</strong> Black ice forms first on bridges — cold air passes underneath them — and in shaded cuts between rock walls. Treat every bridge as slicker than the road before it. Keep your inputs gentle: no sudden steering, braking, or throttle, and if grip goes, ease off everything and look where you want the car to go.</p>
+<p><strong>Animals.</strong> Moose are heaviest at dusk and dawn and don't reflect light the way deer do — scan high as well as low, since their eyes sit above your beams. Reindeer wander in groups and are in no hurry. See one animal, assume several.</p>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Never overtake a working snowplow. It may be one of a staggered pair, and the whiteout behind the blade hides everything. Sit back out of the spray and let it make your road for you.</span></div>
+<p><strong>The law is strict and the cameras are real.</strong> The default limit is 80 km/h outside built-up areas, 50 inside, lower where signed — and Norwegians largely obey, so match the traffic, not your instincts.</p>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Norwegian speeding fines are among the world's steepest — even small overruns start around a thousand kroner and climb fast. Speed cameras are grey boxes on posts, signposted in advance. The 80 km/h default is not a suggestion.</span></div>
+<p>The alcohol limit is 0.02 percent — in practice, zero. Not one glögg before driving.</p>
+<p><strong>In the car:</strong> ice scraper and brush (the rental should have them — check at pickup), warm layers for everyone even on short hops, water and snacks, charged phone plus cable, and a headlamp. Norway requires a reflective vest and warning triangle in every car; the rental carries them — know where they live before you need them in the dark.</p>
+<p><strong>The one habit that beats all gear:</strong> check vegvesen.no, or the Vegvesen traffic app, before every drive. It shows closures, convoy driving, and warnings in real time. Roads here close a couple of times a month in storms — being surprised by one is optional.</p></div></details>
+<div class="prose"><p>Then the first drive — and it's deliberately a short one.</p></div>
 <div class="stop" id="stop-lof-drive-day1">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Drive day1</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Drive: Evenes → Sortland</p>
       <span class="stop-badges"><span class="badge">• drive</span></span></div>
-    <p class="stop-blurb">Dec 26: Evenes -&gt; Sortland, ~2h, FULLY DARK (land 15:20, car 16:00,</p>
+    
+    <p class="stop-blurb">A deliberately short first leg — about two hours through the polar dark on the winter-maintained E10 to Sortland for the night.</p>
     <div class="stop-links"><a href="https://www.google.com/maps/dir/Harstad+Narvik+Airport+Evenes/Scandic+Sortland" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="prose"><p>Driving into arctic blackness for the first time is its own small adventure. Your world shrinks to two headlight cones, a corridor of reflective snow poles, and the occasional oncoming lights sweeping past. The road is winter-maintained and locals drive it every day; your whole job is to go slower than feels necessary and let the lights do the work. Two hours of this is interesting. Four would be exhausting — which is exactly why tonight stops at Sortland.</p>
+<p>That's the logic of the overnight split: land, collect the car, do one short and manageable leg in the dark, and save the beautiful stretch — the actual drive into Lofoten — for tomorrow's daylight window, when you can see it. Tonight asks nothing of you beyond dinner and a bed.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Sortland calls itself the Blue City: in 1998 the painter Bjørn Elvenes talked the town into painting its centre in shades of blue. In the polar twilight, the whole place matches the sky.</span></div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Sortland sits on the Hurtigruten route — Norway's coastal express, running since 1893, when Captain Richard With first linked the roadless north to the south by steamship. The company was born one fjord over in Stokmarknes, and the ships still call at Sortland daily.</span></div>
 <div class="stop" id="stop-stay-sortland">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Scandic Sortland</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🛏 hotel</span></span></div>
-    <p class="stop-blurb">BOOKED (Fliggy): Scandic Sortland.</p>
+    <p class="stop-when">🕐 Dec 26–27 · 1 night · twin room · booked via Fliggy</p>
+    <p class="stop-blurb">A comfortable modern hotel in Vesterålen's blue town, splitting the dark drive from Evenes into an easy first-night leg.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Scandic+Sortland" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-scandic-sortland.png.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="prose"><p>Plug the car in overnight — the hotel has chargers — eat without ceremony, and sleep. Tomorrow, the islands.</p></div>
+  
   
 </div>
 <div class="day" id="day-dec27">
   <div class="day-head">
-    <span class="day-date">Sun Dec 27</span>
+    <span class="day-date">Sun Dec 27</span><span class="day-title">Over the bridges, into the islands</span>
     <a class="map-link" href="#" onclick="return viewOnMap('dec27')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>grocery shop in Sortland before leaving</p></details>
   
-  <div class="stop" id="stop-lof-drive-day2">
+  <div class="prose"><p>Today is the drive you came for — but first, provisions. Four cabin nights begin this afternoon, and the sensible move is to arrive with the boot full rather than hunt for shops later.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Today is a Sunday, when Norwegian law closes full-size supermarkets. Look for a søndagsåpen mini-grocery — small food shops may open — cover the essentials, and do the proper haul in Leknes on Monday when the big stores reopen.</span></div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Grab brunost — Norway's caramel-brown whey cheese — plus a bag of kanelboller and some fish cakes from the chiller. Cabin breakfasts above the Arctic Circle deserve better than instant oatmeal.</span></div>
+<div class="prose"><p>Then point the car west and give the day its real job. The run from Sortland into Lofoten proper is about three hours, and the road <em>is</em> the sightseeing: fjord edges, hunched black-and-white mountains, and a string of bridges hopping from island to island. Time it so the drive sits inside the light window — roughly ten to half past two — because this is the one stretch of the trip you'd genuinely regret doing in the dark.</p></div>
+<div class="stop" id="stop-lof-drive-day2">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Drive day2</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Drive: Sortland → Vestvågøy</p>
       <span class="stop-badges"><span class="badge">• drive</span></span></div>
-    <p class="stop-blurb">Dec 27: Sortland -&gt; Vestvågøy (Leknes area), ~3h driving.</p>
+    
+    <p class="stop-blurb">Three hours through Hadsel and into Lofoten proper, timed for the midday blue-hour light — this drive is the scenery.</p>
     <div class="stop-links"><a href="https://www.google.com/maps/dir/Scandic+Sortland/Leknes+Lofoten" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Until 2007 you couldn't drive to Lofoten at all — the islands were ferry-only. The Lofast road link opened that December, and the archipelago joined Europe's road network overnight. Today's route rolls straight through on the E10.</span></div>
+<div class="prose"><p>Take it unhurried. Stop only where it's safe — plowed pull-offs, never the road shoulder — let faster locals past, and let Dora run the camera while you run the car. If the weather is loud, the wind-exposed bridges are the part to respect; a quick vegvesen check before leaving settles it.</p>
+<p>By mid-afternoon you drop down into Vestvågøy, and the keys to the next four nights.</p></div>
 <div class="stop" id="stop-stay-vestvagoy">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">The Northern Escape cabin</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Vestvågøy cabin (Airbnb)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">• airbnb</span></span></div>
-    <p class="stop-blurb">mountain &amp; sea view cabin".</p>
+    <p class="stop-when">🕐 Dec 27–31 · 4 nights · check-in 16:00 · conf HMMQ4SFRHR</p>
+    <p class="stop-blurb">A mountain-and-sea-view cabin ('The Northern Escape') on Vestvågøy — base camp for four Lofoten nights, with car charging at the door.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=V%C3%A5gaveien+16+Vestv%C3%A5g%C3%B8y+8370+Norway" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=airbnb-vestvagoy-HMMQ4SFRHR.pdf.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="prose"><p>Carry the bags in, find the light switches, plug the car in — the cabin has charging — and claim the view. From tonight through the 30th the schedule is Dora's, and the only fixed appointment is the one the sky may or may not keep.</p></div>
+<details class="topic" id="topic-northern-lights"><summary><span class="ttl">Story</span><span class="t-title">The Northern Lights, Without the Mystique</span><span class="t-chev">›</span></summary><div class="prose"><p>What you're hoping to see is the solar wind arriving: charged particles from the sun, funnelled along Earth's magnetic field toward the poles, making the thin upper air glow.</p>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The green is oxygen, glowing about 100 kilometres up where solar particles strike it — the same physics as a neon sign, with Earth's magnetic field for the glass tube.</span></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Lofoten sits directly under the auroral oval, the ring where displays are most frequent. You don't need a big solar storm here — on a clear night, even the quietest activity index can put light overhead.</span></div>
+<p><strong>The forecast that matters is the clouds.</strong> Every aurora app leads with the KP index, a 0-to-9 scale of geomagnetic activity, and tourists learn to worship it. Under the oval, KP is almost beside the point — quiet nights still produce. What actually kills aurora nights is cloud. So the real routine is: <strong>yr.no first</strong> for tonight's cloud cover, hour by hour, then NOAA's 30-minute aurora forecast (or any KP app) as the second opinion. A one-hour gap in the clouds is a real window — take it.</p>
+<p><strong>How to actually watch.</strong> Get dark: cabin lights off, phone screen dimmed, and give your eyes ten to fifteen minutes to adjust. Face north, ideally over water or a low horizon. Then be patient — auroras move in pulses. A pale arc can sit still for an hour and then unfurl across the whole sky in minutes; the people who give up at the arc stage miss the show. The moon is a trade-off you don't get a vote on: it washes out faint displays but lights the mountains beautifully for photos. Check a moon app and set expectations accordingly.</p>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Phone on night mode, three-second exposure, braced on a railing or wedged against a rock — never handheld. Tap the sky to focus. The first frame will show green your eyes haven't caught up to yet.</span></div>
+<p><strong>The cabin advantage.</strong> You've already paid for the best aurora setup there is: a dark site with a door on it. No bus, no guide, no midnight chase. The lazy, effective ritual: step outside around 21:00 and again around 23:00 — statistically the richest hours — look north for five minutes, go back in and warm up, repeat if the apps are excited. Over four nights, that beats any single tour.</p>
+<p><strong>Managing hope, gracefully.</strong> Honest expectations help you enjoy this. A faint aurora looks like a grey-green veil of cloud — your camera sees the colour before your eyes do, so shoot first, then judge. Some clear nights produce nothing at all; some mediocre forecasts produce the show of a lifetime. You have multiple arctic nights in a dark-sky cabin, which is genuinely good odds. If it happens even once, you'll forget every night it didn't. And if it never does — a polar-night sky full of hard, bright stars over black water is not exactly a consolation prize.</p></div></details>
+  
   
 </div>
 <div class="day" id="day-dec28">
   <div class="day-head">
-    <span class="day-date">Mon Dec 28</span>
+    <span class="day-date">Mon Dec 28</span><span class="day-title">Cabin time</span>
     
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>Dora's days (Vestvågøy cabin base, Dec 27-31)</p></details>
   
+  <div class="prose"><p>No alarm today. The cabin has you now, and the cabin's rules are simple: coffee happens before anything, the window is the morning's entertainment, and the day's one hard currency is the light — it comes up slow around ten and fades by half past two. Whatever Dora has planned, build it around that window and let everything else stay soft.</p>
+<p>Evenings have a rhythm worth starting tonight: dinner, then a glance at the cloud forecast, then warm layers staged by the door. If the sky clears, you step outside — no drive, no tour, just you, the dark, and whatever the sun happens to be throwing at the planet this week.</p></div>
   
   
 </div>
 <div class="day" id="day-dec29">
   <div class="day-head">
-    <span class="day-date">Tue Dec 29</span>
+    <span class="day-date">Tue Dec 29</span><span class="day-title">The blue middle</span>
     
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>Dora's days</p></details>
   
+  <div class="prose"><p>Day two of the deep middle. By now you know the cabin's noises and the exact spot where your boots live. The day is Dora's — the only advice this guide will offer is to be outside somewhere, anywhere, in the middle of the day, because the light overhead doesn't repeat itself.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">What photographers call the blue hour lasts minutes at home. Here it runs for hours — the sun slides along just under the horizon instead of dropping away. A December day in Lofoten is a whole workday of dusk.</span></div>
+<div class="prose"><p>One small habit: glance at yr.no over breakfast — cloud and wind — and at vegvesen if a drive is on. Up here the weather, not the clock, makes the schedule, and checking takes thirty seconds.</p></div>
   
   
 </div>
 <div class="day" id="day-dec30">
   <div class="day-head">
-    <span class="day-date">Wed Dec 30</span>
+    <span class="day-date">Wed Dec 30</span><span class="day-title">Errands before the last night</span>
     
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>Last full Lofoten day — still at the Vestvågøy cabin (runs to Dec 31). NO Kabelvåg move (that was superseded). Buy any NYE/Oslo alcohol + Dec 31 road snacks by today; Vinmonopolet closes ~15:00 Dec 31. Pre-pack for an ~08:30 departure tomorrow.</p></details>
   
+  <div class="prose"><p>Last full island day. It's still Dora's — but it carries the trip's next deadline, so two errands thread through it.</p>
+<p>Errand one: drink. If you want bubbles for midnight on the Oslo Opera roof, buy them today. Wine and spirits in Norway come only from <strong>Vinmonopolet</strong>, the state shop — Leknes has a branch — and today is your last realistic chance: tomorrow you're on the road by opening time, and Oslo's branches are shut on New Year's Day. Pick up road snacks and drinks for tomorrow's long drive in the same run.</p>
+<p>Errand two: tonight is pre-pack night. Tomorrow starts early and in the dark, and future-you will be grateful.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Tonight: charge the car to 100 percent, pack everything except tomorrow's clothes, and set the alarm. The 08:30 departure is real — the drive is long, dark, and has a flight at the end of it.</span></div>
+<div class="prose"><p>Then back to the view. It's the last cabin evening — if the sky plays along, stay out a little longer than is sensible.</p></div>
   
   
 </div>
 <div class="day" id="day-dec31_am">
   <div class="day-head">
-    <span class="day-date">Thu Dec 31 AM</span>
+    <span class="day-date">Thu Dec 31 AM</span><span class="day-title">The long drive out — a run-sheet</span>
     <a class="map-link" href="#" onclick="return viewOnMap('dec31_am')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>LONG drive Vestvågøy-&gt;Evenes (232 km, ~4-4.5h winter). Leave ~08:30, car return ~13:30, flight EVE 15:40. The trip's tightest leg.</p></details>
   
-  <div class="stop" id="stop-lof-drive-day5">
+  <div class="prose"><p>This is the trip's tightest morning, so here is the whole philosophy up front: leave early, drive calm, and let the margin do the worrying for you.</p>
+<p>The shape: wheels rolling at <strong>08:30</strong>, in full dark. Don't wait around for the cabin's checkout time — you'll be long gone before it. The first stretch retraces the island bridges by headlight; the twilight comes up around ten, somewhere past Svolvær if you're on schedule, and the second half of the drive happens in the blue.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Before pulling away: passports, wallets, phones; cabin swept — chargers, toiletries, fridge emptied, rubbish out, key left as the host asks; car preheated while plugged in; vegvesen checked; snacks and water within reach. Then go.</span></div>
+<div class="stop" id="stop-lof-drive-day5">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Drive day5</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Drive: Vestvågøy → Evenes</p>
       <span class="stop-badges"><span class="badge">• drive</span></span></div>
-    <p class="stop-blurb">Dec 31: Vestvågøy (Vågaveien 16) -&gt; Evenes.</p>
+    
+    <p class="stop-blurb">The long run home — 232 km back along the E10 to Evenes, rolling out around 08:30 in the dark to make the afternoon flight.</p>
     <div class="stop-links"><a href="https://www.google.com/maps/dir/V%C3%A5gaveien+16+Vestv%C3%A5g%C3%B8y/Harstad+Narvik+Airport+Evenes" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="prose"><p>Now the margin math, so you can relax while driving it. The 232 km at a winter pace is four to four and a half hours; an 08:30 start puts you at Evenes around a quarter to one. The car wants to be back by about half past one, and the flight leaves at 15:40. That's three buffers stacked end to end — drive, car return, check-in — and each one can absorb a surprise: a slow plow convoy, a windy bridge taken gently, a coffee stop. What the plan cannot absorb is a late start, which is why last night's pre-pack mattered and why 08:30 is a real number, not a vibe.</p>
+<p>Two rules for the road itself. First, this is not the morning to improve on your Dec 27 time — drive at whatever speed the surface offers and spend the margin happily. Second, the weather already voted: you checked vegvesen last night, and if a storm had been brewing, the plan was to leave even earlier. If conditions look genuinely bad when you wake, add time at the front of the day, never at the back.</p>
+<p>At the airport: return the car where you collected it — the card has the drop-off ritual — hand over the keys, and exhale. You've just finished the most demanding drive of the trip: long, dark, arctic, done. By evening you'll be in Oslo with a glass in hand and midnight fireworks to watch. Happy New Year.</p></div>
+  
   
 </div>
 <div class="region" id="region-oslo">
-  <div class="kicker">Oslo</div>
+  <div class="kicker">Part Three</div>
   <h2>Oslo</h2>
-  
-  
+  <p class="lede">Three nights in a compact fjord capital that spent twenty years turning to face the water — and put your hotel exactly where it happened.</p>
+  <div class="prose"><p>Oslo is the smallest of the Scandinavian capitals and the one with the biggest backyard: around 700,000 people wedged into the head of a fjord, with a forest — Nordmarka — pressing in from behind so insistently that the metro's end stations are ski trailheads. The dark here is a shade deeper than Copenhagen's, about six hours of official daylight with long blue twilights on either end, and the local answer to it is different too. Copenhagen lights candles; Oslo laces up. <em>Friluftsliv</em> — "open-air life" — is close to a state religion, and you'll see it in the people striding past you in the gloom, perfectly content. It's colder than Denmark was, usually a few degrees below freezing, and the pavements are the one real hazard: polished ice is normal. Walk like a penguin; nobody will judge.</p>
+<p>The city is a thousand years old and has spent most of that time being underestimated. It burned flat in 1624, and King Christian IV — the same busy monarch who built half of the Copenhagen you just left — moved it under the guns of Akershus Fortress and renamed it Christiania, after himself. It stayed Christiania for exactly three hundred years; the old Norse name Oslo only came back in 1925. For most of the century after that it wore a reputation as the dull Nordic capital, a working port town you passed through on the way to the fjords. That cliché is now comprehensively dead, and the thing that killed it is right outside your window.</p>
+<p>Your hotel stands in Bjørvika, the bay where the city was founded — which, within living memory, was a container port with a motorway running through it. Today it's the white marble opera house you can walk on, the tilting MUNCH tower, a cathedral of a public library, and the Barcode skyline behind you. The whole story of how Oslo turned around to face its own fjord is told in these few hundred metres, and you're sleeping in the middle of it.</p>
+<p>One thing shapes your three days here: the calendar. You land on the year's most social night, when the whole city is mid-party. On January 1st Oslo is essentially unconscious — almost everything is shut, with a couple of magnificent exceptions. On the 2nd, a Saturday, it all springs open at once: that's the big day, museums and shops and the booked dinner. And on the 3rd, a Sunday, Norwegian law closes the shops again while the museums carry on. Three nights, three different cities. Read the rhythm and it all works.</p></div>
 </div>
 <div class="day" id="day-dec31">
   <div class="day-head">
-    <span class="day-date">Thu Dec 31</span>
+    <span class="day-date">Thu Dec 31</span><span class="day-title">A delay-proof New Year's Eve</span>
     <a class="map-link" href="#" onclick="return viewOnMap('dec31')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>DELAY-PROOF NYE. Land OSL 17:25 -&gt; Vy train ~22 min to Oslo S -&gt; Clarion ~5 min walk (~18:45, later if delayed). DINNER = SHUTTER BAR, the hotel's own à la carte restaurant (osl-nye-dinner): reserve ~20:00, PAY ON NIGHT, no prepay -&gt; a late flight just means eating later, zero no-show risk. ~23:40 walk to the OPERA HOUSE ROOF (5 min) for midnight PRIVATE fireworks over the fjord (no official show; banned in Bjørvika itself). BYO champagne from Copenhagen (Oslo alcohol unbuyable after arrival). ACTION: 1 call to the hotel (+47 21 95 97 50) to confirm Shutter à la carte + no prepay Dec 31. Evening-only note: MUNCH/Vinterland/library all CLOSE by 14-18:00.</p></details>
   
-  <div class="stop" id="stop-fly-eve-osl">
+  <div class="prose"><p>The year ends with a travel day — which is exactly why tonight was engineered to be unbreakable. The morning was the trip's tightest leg, the long drive back to Evenes; the evening is its loosest. Nothing after the landing is prepaid, ticketed, or timed to the minute. If the flight runs late, the whole night simply slides along with you.</p></div>
+<div class="stop" id="stop-fly-eve-osl">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Evenes → Oslo</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Evenes → Oslo (Norwegian)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">✈️ flight</span></span></div>
-    <p class="stop-blurb">Dec 31 (Thu): Evenes EVE 15:40 -&gt; Oslo OSL 17:25.</p>
+    <p class="stop-when">🕐 Dec 31 · DY367 EVE 15:40 → OSL 17:25 · ref Z6UBDB / Z6PMBA</p>
+    <p class="stop-blurb">The quick Norwegian hop out of the Arctic, touching down in Oslo at 17:25 and straight into New Year's Eve.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Harstad+Narvik+Airport+Evenes" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=flight-evenes-oslo.png.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="prose"><p>Somewhere over the Vestfjord the last of the polar twilight goes out, and when you sink below the clouds at 17:25 Norway is already dressed for the party. The trains leave from directly beneath the arrivals hall, and Oslo S is the first stop.</p></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Two trains share the airport rails: the ordinary Vy regional and the silver-and-orange Flytoget express. Flytoget costs roughly double to arrive four minutes sooner. Take Vy, and buy the ticket in the app before you board.</span></div>
 <div class="stop" id="stop-stay-oslo">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Clarion Hotel Oslo</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🛏 hotel</span></span></div>
-    <p class="stop-blurb">BOOKED (Fliggy, prepaid): Clarion Hotel Oslo, Dronning Eufemias gate</p>
+    <p class="stop-when">🕐 Dec 31–Jan 3 · 3 nights · check-in 15:00–23:00 · +47 22 33 42 00</p>
+    <p class="stop-blurb">A sleek Barcode-district hotel with breakfast included — the Opera House 110 m one way, MUNCH 180 m the other.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Clarion+Hotel+Oslo+Dronning+Eufemias+gate+15" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-clarion-oslo-voucher.pdf.enc">📄 Ticket</a></div>
   </div>
 </div>
+<div class="prose"><p>From the station it's a six-minute walk into Bjørvika, the Opera glowing white across the water like a docked iceberg. Check in, drop the bags, shower off the drive. Dinner isn't across town — it's downstairs.</p></div>
 <div class="stop" id="stop-osl-nye-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Nye dinner</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Shutter Bar</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">DELAY-PROOF PLAN = the HOTEL'S OWN restaurant, SHUTTER BAR</p>
+    
+    <p class="stop-blurb">New Year's Eve dinner in the hotel's own seafood-leaning à la carte restaurant — right in the lobby, so a late flight just means eating later.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Shutter+Bar+Clarion+Hotel+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="https://www.strawberryhotels.com/restaurant/norway/oslo/shutter-bar/" target="_blank" rel="noopener">Shutter Bar ↗</a></div>
   </div>
 </div>
-<div class="stop has-photo" id="stop-osl-nye-fireworks"><img class="stop-photo" src="photos/409c67d8913c04d2daf399f793dbb1b3.webp" loading="lazy" referrerpolicy="no-referrer" alt="Nye fireworks" onerror="this.style.display='none'">
+<div class="prose"><p>À la carte, in your own lobby, paid on the night: a late plane just means eating later, with zero no-show risk. Settle in around eight and let the kitchen do the work. The bottle for midnight, meanwhile, has been riding in your suitcase since Copenhagen — and that was no accident.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">You couldn't buy that bottle in Oslo tonight if you tried. Wine and spirits are sold only through Vinmonopolet, the state monopoly, which closed mid-afternoon and stays shut through the holiday. The champagne had to immigrate with you.</span></div>
+<div class="prose"><p>Around 23:40, coats on, and join the stream of people walking the five minutes to the Opera House, up its sloping roof to face the fjord.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Oslo has no official fireworks show — the city scrapped it. Private rockets are legal on New Year's Eve from 18:00 to 02:00, but banned in the central district. So at midnight the whole ring of neighbourhoods and the far fjord shore erupt at once.</span></div>
+<div class="stop has-photo" id="stop-osl-nye-fireworks"><img class="stop-photo" src="photos/a48651f7079509c849d5f861aea09320.webp" loading="lazy" referrerpolicy="no-referrer" alt="Midnight fireworks over the fjord" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Nye fireworks</p>
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Midnight fireworks over the fjord</p>
       <span class="stop-badges"><span class="badge">✦ experience</span></span></div>
-    <p class="stop-blurb">Midnight reality (VERIFIED Dec 2026): NO official city fireworks/light show</p>
+    
+    <p class="stop-blurb">At midnight the whole city lets off its own rockets — watch from the Opera House roof as district after district lights up across the fjord.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Oslo+Opera+House" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
-  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">Opera roof</span><span class="chip">Nye cruise</span></div></details>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">The roof is Italian marble, and frost makes it lethally slick. Wear your grippiest shoes, keep away from the edges, and if the top section is roped off, the lower slopes see exactly the same sky.</span></div>
+<div class="prose"><p>At midnight it comes from everywhere — hundreds of private celebrations stitched into one skyline, every burst doubled in the black water at your feet. Pop the cork. <em>Godt nyttår</em> — and welcome to Oslo, fourteen hours in and already at its best.</p></div>
+  
+  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">Opera House roof</span><span class="chip">Nye cruise</span></div></details>
 </div>
 <div class="day" id="day-jan1">
   <div class="day-head">
-    <span class="day-date">Fri Jan 1</span>
+    <span class="day-date">Fri Jan 1</span><span class="day-title">The quietest day of the Norwegian year</span>
     <a class="map-link" href="#" onclick="return viewOnMap('jan1')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>SLOW START after NYE; compact + walkable near the hotel (most things shut Jan 1). MUNCH (10-18, ~6 min — Dora's art + a Scream on rotation) -&gt; Opera roof (free, daylight fjord views) -&gt; Jul i Vinterland market (12-20, ~12 min up Karl Johans — mulled wine, food stalls, LAST chance, ends Jan 3). Dinner casual (most closed): Vinterland stalls / MUNCH rooftop / hotel bar. VIGELAND flexible (free 24h) — do Jan 1 OR Jan 2 by energy. Ruter reduced.</p></details>
   
-  <div class="stop">
+  <div class="prose"><p>New Year's Day in Oslo is a city-wide lie-in. The streets you walked at midnight are empty, the trams run a skeleton service, and nearly every door in town is locked. No matter: the one world-class thing that <em>is</em> open sits two hundred metres from your bed, and today was built slow on purpose.</p></div>
+<div class="stop">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Clarion Hotel Oslo</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🛏 hotel</span></span></div>
-    <p class="stop-blurb">BOOKED (Fliggy, prepaid): Clarion Hotel Oslo, Dronning Eufemias gate</p>
+    <p class="stop-when">🕐 Dec 31–Jan 3 · 3 nights · check-in 15:00–23:00 · +47 22 33 42 00</p>
+    <p class="stop-blurb">A sleek Barcode-district hotel with breakfast included — the Opera House 110 m one way, MUNCH 180 m the other.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Clarion+Hotel+Oslo+Dronning+Eufemias+gate+15" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-clarion-oslo-voucher.pdf.enc">📄 Ticket</a></div>
   </div>
 </div>
-<div class="stop has-photo" id="stop-osl-munch"><img class="stop-photo" src="photos/de97135753aed53fffac8b066f4a7909.webp" loading="lazy" referrerpolicy="no-referrer" alt="Munch" onerror="this.style.display='none'">
+<div class="prose"><p>Take the breakfast long. Nothing out there opens early today anyway.</p></div>
+<div class="stop has-photo" id="stop-osl-munch"><img class="stop-photo" src="photos/de97135753aed53fffac8b066f4a7909.webp" loading="lazy" referrerpolicy="no-referrer" alt="MUNCH" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Munch</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">MUNCH</p>
       <span class="stop-badges"><span class="badge">🎨 art</span></span></div>
-    <p class="stop-blurb">13-floor waterfront museum of Edvard Munch: The Scream (rotated every</p>
+    
+    <p class="stop-blurb">Thirteen waterfront floors of Edvard Munch, with The Scream on rotation and a fjord-view top floor — six minutes from the hotel.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=MUNCH+museum+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="https://munch.no/en/visit-us/opening-hours" target="_blank" rel="noopener">Hours ↗</a></div>
   </div>
 </div>
-<div class="stop has-photo" id="stop-osl-opera-roof"><img class="stop-photo" src="photos/409c67d8913c04d2daf399f793dbb1b3.webp" loading="lazy" referrerpolicy="no-referrer" alt="Opera roof" onerror="this.style.display='none'">
+<div class="prose"><p>Thirteen storeys of one man, leaning out over the harbour — this is Dora's morning, and there's no better day for it, with the holiday thinning the crowds. Work upward through the galleries and give the dim room with <em>The Scream</em> time: the museum owns three versions and shows them one at a time, in rotation, so linger and you may see the picture literally change.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">When Munch died in 1944 he left everything still in his possession to the city of Oslo — about 1,100 paintings, 4,500 drawings and nearly 18,000 prints. This entire museum is that single bequest, unpacked across thirteen floors.</span></div>
+<details class="topic" id="topic-munch-and-the-scream"><summary><span class="ttl">Story</span><span class="t-title">The Scream: A Field Guide</span><span class="t-chev">›</span></summary><div class="prose"><p>One evening in the late 1880s, Edvard Munch was walking a road on the Ekeberg hill — the ridge you can see across the water from the MUNCH museum — with two friends, as the sun went down. "The sky suddenly turned blood red," he wrote later. "I stood there trembling with anxiety — and I sensed an infinite scream passing through nature." The friends walked on. Munch stayed, and eventually painted what he'd <em>felt</em> rather than what he'd seen: a landscape in sound waves, and a figure that isn't screaming so much as hearing the scream and trying to keep it out.</p>
+<p>He came by the anxiety honestly. Born in 1863 and raised in Kristiania — much of it in Grünerløkka, the neighbourhood you'll wander on Saturday — he lost his mother to tuberculosis at five and his beloved sister Sophie to the same disease at thirteen. "Disease, insanity and death were the black angels that kept watch over my cradle," he wrote. He fell in with the city's hard-drinking bohemians, and in 1892 an exhibition of his work in Berlin caused such a scandal that it was shut within a week — which, as scandals do, made his name overnight.</p>
+<p>Now, the part worth knowing before you stand in front of it: there is no single <em>Scream</em>. Munch returned to the image for twenty years. The painted 1893 original — tempera and crayon on cardboard, the famous one — hangs at the <strong>Nasjonalmuseet</strong>, your Saturday museum. The <strong>MUNCH</strong> museum holds three: an 1893 crayon study, the hand-coloured 1895 lithograph, and a 1910 tempera version, shown one at a time in a dim room and rotated — the cardboard is fragile and light is its enemy. A fourth, the 1895 pastel, is the only version in private hands; it auctioned in 2012 for $119.9 million. See both museums this trip and you'll have seen more Screams in one weekend than most people manage in a lifetime.</p>
+<p>The picture's fame has made it the most kidnapped masterpiece in the world. In February 1994, on the opening morning of the Lillehammer Olympics, thieves leaned a ladder against the National Gallery, took the 1893 version in under a minute, and left a note: "Thanks for the poor security." A sting operation got it back within months. In 2004 it was the Munch Museum's turn: armed, masked men ripped the 1910 version and <em>Madonna</em> off the wall in broad daylight. Both were recovered two years later; look closely at the 1910 Scream and you can still find the faint moisture scar in the corner — a battle wound it wears openly.</p>
+<p>And the reason this one city holds nearly all of it: when Munch died in January 1944, in Nazi-occupied Norway, his will left everything in his possession to the city of Oslo. He'd spent his last decades buying back and hoarding his own work — he called the paintings his children. The city he grew up in got them all.</p></div></details>
+<div class="prose"><p>Back outside, the light will be at its low golden best. Follow the water a few minutes to the marble iceberg next door and walk up it.</p></div>
+<div class="stop has-photo" id="stop-osl-opera-roof"><img class="stop-photo" src="photos/409c67d8913c04d2daf399f793dbb1b3.webp" loading="lazy" referrerpolicy="no-referrer" alt="Opera House roof" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Opera roof</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Opera House roof</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">Walk the Opera House's sloping white-marble roof into the fjord view — free,</p>
+    
+    <p class="stop-blurb">Walk Snøhetta's sloping white-marble roof straight up from the fjord — free, always open and three minutes from the hotel door.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Oslo+Opera+House" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Snøhetta won the opera competition with a radical promise: the building would belong to everyone, ticket or not. Since it opened in 2008, Norwegians have treated the roof as a public plaza — strolling it, sunbathing on it in summer, and today, shuffling up it very carefully.</span></div>
+<div class="prose"><p>From the top you get the whole story of this quarter in one slow turn — fjord, Barcode, MUNCH, the library — which deserves its own telling.</p></div>
+<details class="topic" id="topic-oslo-reborn"><summary><span class="ttl">Story</span><span class="t-title">How Oslo Turned to Face the Fjord</span><span class="t-chev">›</span></summary><div class="prose"><p>Here is the strange thing about the view from your hotel room: almost none of it existed twenty-five years ago. Not the opera house, not the MUNCH tower, not the library, not the Barcode skyline, not even most of the ground they stand on as anything you'd want to walk across.</p>
+<p>For most of the twentieth century, Oslo kept its back turned to its own fjord. Bjørvika — the bay where the city was founded a thousand years ago — had become a container port, and between the water and the town ran one of Norway's busiest motorways, a tangle of asphalt locals grimly called <em>trafikkmaskinen</em>: the traffic machine. The city had a world-class waterfront and used it as a loading dock. The first crack in that logic came in the 1980s, when the bankrupt Aker shipyard on the western harbour was converted into Aker Brygge's boardwalk of restaurants and shops — and Oslo discovered, to its apparent surprise, that people liked being near the water.</p>
+<p>So around the turn of the millennium the city committed to the <strong>Fjord City</strong> plan, one of Europe's most ambitious urban makeovers: move the container port out, sink the motorway into a tunnel beneath the fjord, and hand some ten kilometres of shoreline back to the public. The opera house came first, in 2008 — and Snøhetta's white marble glacier, designed to be walked on, turned out to be the perfect opening argument: a monument whose whole point is that you're allowed on it. It won the EU's Mies van der Rohe prize and became the magnet everything else organised around. The highway vanished underground in 2010. Then, in quick succession: the Barcode — a dozen slim towers of deliberately different heights and widths, with daylight gaps between them, named for the stripes they cut into the skyline (Oslo argued about them furiously; the argument is quietly over) — the Sørenga pier district with its harbour swimmers, the Deichman library in 2020, MUNCH in 2021, and the new Nasjonalmuseet across the harbour in 2022. An opera, a library and two of Scandinavia's biggest museums, all landed on one reclaimed waterfront inside fifteen years.</p>
+<p>Your hotel's street, Dronning Eufemias gate, is the Barcode's grand boulevard — laid across what was dockland and traffic lanes within your own lifetimes. Which makes your base camp a neat trick: you're staying inside the newest district of a thousand-year-old city. As you walk the waterfront, look for the orange towers along the quays — they mark the Havnepromenaden, the harbour promenade that now runs the whole length of the city's edge. Follow one and you're walking the length of the argument Oslo finally won with itself.</p></div></details>
+<div class="prose"><p>As the daylight folds up around three, walk the twelve minutes up Karl Johans gate, the city's main axis, to where the season is making its last stand.</p></div>
 <div class="stop" id="stop-osl-vinterland">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Vinterland</p>
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Jul i Vinterland</p>
       <span class="stop-badges"><span class="badge">✨ seasonal</span></span></div>
-    <p class="stop-blurb">Christmas/winter funfair at Spikersuppa (Karl Johans gate):</p>
+    
+    <p class="stop-blurb">Oslo's Christmas funfair at Spikersuppa — Ferris wheel, ice rink, gløgg and food stalls along Karl Johans gate right through Jan 3.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Spikersuppa+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="https://julivinterland.no/en" target="_blank" rel="noopener">Official ↗</a></div>
   </div>
 </div>
-  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">Vigeland</span><span class="chip">Jan1 food</span></div></details>
+<div class="prose"><p>The Ferris wheel, the ice rink, the food stalls — it all ends in two days, so you're catching the finale.</p></div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Gløgg is the Norwegian mulled wine, served with raisins and chopped almonds waiting in the bottom of the cup — the spoon is not decorative. The stalls pour an alcohol-free version, but on January 1st you've earned the real one.</span></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">Dinner options tonight are thin — most kitchens stay dark on New Year's Day. The food halls at and around Oslo S stay open, the MUNCH café serves into the evening, and the hotel bar never left. Keep it casual.</span></div>
+<div class="prose"><p>An early night, with a clear conscience. Tomorrow morning the whole city switches back on, and you'll want to be ready for it.</p></div>
+  
+  <details class="cands"><summary>also considered (2)</summary><div class="list"><span class="chip">Vigeland Sculpture Park</span><span class="chip">Jan1 food</span></div></details>
 </div>
 <div class="day" id="day-jan2">
   <div class="day-head">
-    <span class="day-date">Sat Jan 2</span>
+    <span class="day-date">Sat Jan 2</span><span class="day-title">The whole city, open at once</span>
     <a class="map-link" href="#" onclick="return viewOnMap('jan2')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>FULL OPEN DAY: art + local. West-waterfront cluster first — NASJONALMUSEET (famous Scream + national collection, big) + ASTRUP FEARNLEY (modern art, Tjuvholmen architecture), ~10 min apart w/ Aker Brygge between -&gt; GRÜNERLØKKA local wander -&gt; proper sit-down TRADITIONAL NORWEGIAN DINNER (osl-traditional-dinner = Dovrehallen, BOOKED 20:00). MATHALLEN food hall = casual lunch (Jan 2 or 3). VIGELAND flexible. Lots of ground (museums west, Løkka north) — sequence tight, trim if heavy.</p></details>
   
-  <div class="stop has-photo" id="stop-osl-nasjonalmuseet"><img class="stop-photo" src="photos/510455ce45d82f0f9517ad4d7bd3f157.webp" loading="lazy" referrerpolicy="no-referrer" alt="Nasjonalmuseet" onerror="this.style.display='none'">
+  <div class="prose"><p>Saturday, and Oslo flips back on like a switch: shops, museums, cafés, all of it, for the only full open day you get. This is the day the whole visit was built around — two big museums in the morning, a neighbourhood all afternoon, and a booked table at night. Head west along the harbour first.</p></div>
+<div class="stop has-photo" id="stop-osl-nasjonalmuseet"><img class="stop-photo" src="photos/510455ce45d82f0f9517ad4d7bd3f157.webp" loading="lazy" referrerpolicy="no-referrer" alt="Nasjonalmuseet" onerror="this.style.display='none'">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Nasjonalmuseet</p>
       <span class="stop-badges"><span class="badge">🎨 art</span></span></div>
-    <p class="stop-blurb">the Nordics' largest art museum (2022):</p>
+    
+    <p class="stop-blurb">The Nordics' largest art museum — the painted 1893 Scream, Norwegian romantics and a superb design collection beneath the glowing Light Hall.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Nasjonalmuseet+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="https://www.nasjonalmuseet.no/en/visit/locations/the-national-museum/" target="_blank" rel="noopener">Visit ↗</a></div>
   </div>
 </div>
-<div class="stop has-photo" id="stop-osl-astrup-fearnley"><img class="stop-photo" src="photos/ebb0c5aaf1fe8ff9aaefddf072d5c29a.webp" loading="lazy" referrerpolicy="no-referrer" alt="Astrup fearnley" onerror="this.style.display='none'">
+<div class="prose"><p>The largest art museum in the Nordics, and it earns the footprint. Steer for the Munch room first, while you're fresh — what hangs here is <em>the</em> Scream, the painted 1893 original — then give Dora free rein in the design and craft galleries, and finish under the glowing ceiling of the rooftop Light Hall.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">Of all the Screams Munch made, only one has ever gone to market: the 1895 pastel, which sold at auction in 2012 for $119.9 million — then the most expensive artwork ever auctioned. The ones you're seeing this week are priceless by definition.</span></div>
+<a class="topic-ref" href="#topic-munch-and-the-scream">✦ The story: The Scream: A Field Guide ›</a>
+<div class="prose"><p>From here it's a ten-minute stroll along the Aker Brygge boardwalk — the 1980s shipyard conversion that first taught Oslo its waterfront could be for people — out to the furthest pier, where a Renzo Piano glass sail marks Tjuvholmen. "Thief islet": they executed criminals here in the 1700s. Now it's the most expensive address in Norway, which may be its own kind of justice.</p></div>
+<div class="stop has-photo" id="stop-osl-astrup-fearnley"><img class="stop-photo" src="photos/ebb0c5aaf1fe8ff9aaefddf072d5c29a.webp" loading="lazy" referrerpolicy="no-referrer" alt="Astrup Fearnley" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Astrup fearnley</p>
+    <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Astrup Fearnley</p>
       <span class="stop-badges"><span class="badge">🎨 art</span></span></div>
-    <p class="stop-blurb">leading Nordic collection of international</p>
+    
+    <p class="stop-blurb">Big-name international contemporary art under Renzo Piano's sail-shaped roof on the Tjuvholmen waterfront, sculpture promenade included.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Astrup+Fearnley+Museet+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="https://afmuseet.no/en/opening-hours-public-holidays/" target="_blank" rel="noopener">Hours ↗</a></div>
   </div>
 </div>
-<div class="stop has-photo" id="stop-osl-grunerlokka"><img class="stop-photo" src="photos/3693233db4996b93131d004f8d4fefb7.webp" loading="lazy" referrerpolicy="no-referrer" alt="Grunerlokka" onerror="this.style.display='none'">
+<div class="prose"><p>Big-name international contemporary art in a building worth the ticket by itself, with a free sculpture promenade along the water outside. When you're done, cross town — tram or a riverside walk — to the east side, where the afternoon belongs to Grünerløkka.</p></div>
+<div class="stop has-photo" id="stop-osl-grunerlokka"><img class="stop-photo" src="photos/3693233db4996b93131d004f8d4fefb7.webp" loading="lazy" referrerpolicy="no-referrer" alt="Grünerløkka" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Grunerlokka</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Grünerløkka</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">Oslo's hip east-side (the bloggers' "favourite neighbourhood"):</p>
+    
+    <p class="stop-blurb">Oslo's hip east side — indie shops, vintage, world-champion coffee and brown-cheese waffles along the Akerselva river.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Grunerlokka+Oslo" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-history"><span class="co-head">🏛 A bit of history</span><span class="co-text">Grünerløkka went up in the 1860s–80s as cheap housing for workers at the mills and foundries along the Akerselva river — the Munch family lived here, and Edvard spent much of his childhood on these blocks. The factories died, artists took the cheap rooms, and the arc from gritty to hip did the rest.</span></div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Haralds Vaffel does the definitive brunost initiation: a heart-shaped waffle folded around brown cheese — whey slowly boiled down to caramel, somewhere between fudge and cheddar. Chase it with a pour-over from Tim Wendelboe, a former world champion barista.</span></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">This afternoon is Dora's real shopping window. Norwegian law closes most shops on Sundays — tomorrow — so anything calling to her from the Løkka boutiques and vintage racks needs to come home today.</span></div>
+<div class="prose"><p>When the shops wind down, wander back down the Storgata axis toward the centre. Dinner is booked at eight, in a room that has been feeding this city since 1907.</p></div>
 <div class="stop" id="stop-osl-traditional-dinner">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Traditional dinner</p>
+    <div class="stop-top"><span class="stop-idx">4</span><p class="stop-name">Dovrehallen</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">BOOKED Jan 2 dinner (email-confirmed: Sat 2 Jan 2027, 20:00, 2 guests;</p>
+    <p class="stop-when">🕐 Sat 2 Jan · 20:00 · email-confirmed · +47 22 17 21 01</p>
+    <p class="stop-blurb">One of Oslo's last old 'brown restaurants', serving Norwegian home cooking from scratch since 1907 — cosy, friendly-priced and defiantly unfancy.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Dovrehallen+Storgata+22+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=dovrehallen-confirmation.png.enc">📄 Ticket</a><a href="https://dovrehallen.no/?lang=en" target="_blank" rel="noopener">Dovrehallen ↗</a></div>
   </div>
 </div>
-  <details class="cands"><summary>also considered (3)</summary><div class="list"><span class="chip">Vigeland</span><span class="chip">Aker brygge</span><span class="chip">Mathallen</span></div></details>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Order the kjøttkaker — Norwegian meat cakes under brown gravy with mushy peas and lingonberry — or ask for dagens, the daily special. Grandmother cooking in one of Oslo's last "brown restaurants": exactly what a cold Saturday night wants.</span></div>
+<div class="prose"><p>Ten minutes' walk home, full and happy. You've just done Oslo's best day, in its best order.</p></div>
+  
+  <details class="cands"><summary>also considered (3)</summary><div class="list"><span class="chip">Vigeland Sculpture Park</span><span class="chip">Aker brygge</span><span class="chip">Mathallen</span></div></details>
 </div>
 <div class="day" id="day-jan3">
   <div class="day-head">
-    <span class="day-date">Sun Jan 3</span>
+    <span class="day-date">Sun Jan 3</span><span class="day-title">Granite farewells</span>
     <a class="map-link" href="#" onclick="return viewOnMap('jan3')">Map ›</a>
   </div>
-  <details class="dayplan" open><summary>The plan</summary><p>TRAVEL DAY (Sunday). Check out ~11 + store bags (hotel / Oslo S lockers). VIGELAND SCULPTURE PARK morning (iconic, free, open anytime, tram ~20 min west) -&gt; FOOD-HALL lunch: Mathallen (full experience) OR Østbanehallen (at Oslo S, luggage-friendly, zero detour) -&gt; grab bags, airport train ~15:00 -&gt; OSL ~15:20 for the 18:20 flight. SHOPPING: Sunday = most Oslo shops CLOSED by law. Best bet = the AIRPORT (Norwegian design/brand shops + duty-free, ~2.5h there) + Vinterland craft stalls (last day 11-17) + Oslo S/Byporten (transport-hub exception). Dora's REAL Oslo shopping = Grünerløkka on Jan 2 (Sat, shops open) — leave her browsing time there. QUIRKY Sunday-only option: Emanuel Vigeland's Tomba Emmanuelle (opens 12:00, Slemdal — tight vs the 15:00 departure).</p></details>
   
-  <div class="stop has-photo" id="stop-osl-vigeland"><img class="stop-photo" src="photos/cd33e3be44301422355879acb0e251f4.webp" loading="lazy" referrerpolicy="no-referrer" alt="Vigeland" onerror="this.style.display='none'">
+  <div class="prose"><p>Last morning. Check out, leave the bags with the hotel, and ride the tram west with the late sunrise for the one great Oslo thing you haven't done — a park an entire artist poured his life into.</p></div>
+<div class="stop has-photo" id="stop-osl-vigeland"><img class="stop-photo" src="photos/cd33e3be44301422355879acb0e251f4.webp" loading="lazy" referrerpolicy="no-referrer" alt="Vigeland Sculpture Park" onerror="this.style.display='none'">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Vigeland</p>
+    <div class="stop-top"><span class="stop-idx">1</span><p class="stop-name">Vigeland Sculpture Park</p>
       <span class="stop-badges"><span class="badge">🚶 walk</span></span></div>
-    <p class="stop-blurb">200+ Gustav Vigeland figures: the</p>
+    
+    <p class="stop-blurb">More than two hundred Gustav Vigeland figures — the Monolith, the Fountain, the Angry Boy — monumental and all the more striking under frost.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Vigeland+Park+Oslo" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="prose"><p>In winter it's at its strangest and best: hundreds of stone and bronze bodies wearing frost, and hardly anyone else around. Walk the main axis — across the bridge, past the fountain, up the steps to the great column.</p></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">The Monolith is 121 intertwined human figures climbing a single 14-metre column — carved from one block of granite. Three stone carvers worked on it, full time, for about fourteen years.</span></div>
+<div class="co co-fact"><span class="co-head">💡 Did you know</span><span class="co-text">On the bridge, find Sinnataggen — the Angry Boy, a toddler mid-tantrum and Oslo's unofficial mascot. His left fist gleams gold, polished by decades of visitors' hands. Have your moment with him; everyone does.</span></div>
+<details class="topic" id="topic-vigeland-park"><summary><span class="ttl">Story</span><span class="t-title">The Park One Man Filled</span><span class="t-chev">›</span></summary><div class="prose"><p>In 1921, the city of Oslo made what might be the best deal any city has ever struck with an artist. Gustav Vigeland — already Norway's foremost sculptor — was losing his studio to a planned library. The settlement: the city would build him a grand new studio and residence by Frogner Park and let him live and work there for life. In exchange, Vigeland would leave the city <em>everything</em> — every sculpture, drawing and model he had ever made or ever would make.</p>
+<p>Then he spent the remaining twenty-two years of his life making sure Oslo got its money's worth. The park installation he designed and filled — more than 200 sculptures in bronze, granite and wrought iron — is the largest sculpture park in the world devoted to a single artist, and Vigeland controlled every detail of it, down to the gates, the layout, even the lamp posts. There are no kings here, no gods, no myths, and not a stitch of clothing: just human beings, from squalling toddlers to entwined lovers to the dying old, every one of them nude and nameless. He wanted figures that would never go out of date. A century on, they haven't.</p>
+<p>Walk the main axis and the park unfolds in movements, like a symphony. First the <strong>Bridge</strong>, lined with 58 bronzes — including Sinnataggen, the furious little boy everyone comes to meet. Then the <strong>Fountain</strong>, six giants shouldering a vast basin, ringed by trees of bronze with human lives tangled in their branches. Then up the steps to the climax: the <strong>Monolith</strong>, 121 figures writhing and climbing a single 14-metre shaft of granite, carved from one block that took three carvers some fourteen years of full-time work. Beyond it, almost as a quiet coda, the <strong>Wheel of Life</strong> — a ring of linked bodies, the whole park's idea compressed into one circle.</p>
+<p>Vigeland died in 1943, before his park was fully finished, having essentially never left the job. Two footnotes he'd want you to have: that medal handed out every December at Oslo City Hall — the Nobel Peace Prize — carries his design, from 1902. And the strangeness ran in the family: his brother Emanuel built himself a windowless mausoleum across town, painted floor-to-ceiling with one continuous fresco, open only on Sundays. In this family, even the afterlife got an installation.</p>
+<p>One practical grace note: the park is free, unfenced and open around the clock — which is why it fits your departure morning. In summer it draws a million visitors; on a frosty January Sunday you'll share all that granite with the joggers, the dog-walkers, and almost no one else. It's the best version.</p></div></details>
+<div class="prose"><p>Tram back east with an appetite. Lunch is the flagship food hall by the Akerselva — the full send-off version. (If the clock or the luggage argues, Østbanehallen inside Oslo S is the zero-detour fallback.)</p></div>
 <div class="stop has-photo" id="stop-osl-mathallen"><img class="stop-photo" src="photos/1006d809b07a7356df5691622e8c9a9d.webp" loading="lazy" referrerpolicy="no-referrer" alt="Mathallen" onerror="this.style.display='none'">
   <div class="stop-body">
     <div class="stop-top"><span class="stop-idx">2</span><p class="stop-name">Mathallen</p>
       <span class="stop-badges"><span class="badge">🍽 food</span></span></div>
-    <p class="stop-blurb">the flagship food hall (Vulkan, by the Akerselva): ~30</p>
+    
+    <p class="stop-blurb">Oslo's flagship food hall by the Akerselva — thirty-odd vendors of Norwegian cheese, cured reindeer, seafood and pastries, sit-down or takeaway.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Mathallen+Oslo" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
+<div class="co co-taste"><span class="co-head">🍴 Taste this</span><span class="co-text">Last chances, all under one roof: fiskesuppe — the creamy Norwegian fish soup — cured reindeer from the charcuterie counters, and one final kanelbolle, bought with the cynical foresight of someone facing airline catering.</span></div>
+<div class="co co-tip"><span class="co-head">✳️ Local tip</span><span class="co-text">It's Sunday, so most Oslo shops are legally closed — don't fight it. The airport is the shopping: Gardermoen's departure hall has Norwegian design and food stores plus duty-free, and your schedule gives you unhurried time there.</span></div>
+<div class="prose"><p>Collect the bags and catch the airport train mid-afternoon — same platform ritual as arrival, in reverse, with daylight still in the sky this time.</p></div>
 <div class="stop" id="stop-fly-osl-pvg">
   <div class="stop-body">
-    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Oslo → Shanghai</p>
+    <div class="stop-top"><span class="stop-idx">3</span><p class="stop-name">Oslo → Shanghai (Turkish Airlines)</p>
       <span class="stop-badges"><span class="badge booked">✓ booked</span><span class="badge">✈️ flight</span></span></div>
-    <p class="stop-blurb">Jan 3-4: Oslo -&gt; Shanghai via Istanbul, Turkish Airlines, economy.</p>
+    <p class="stop-when">🕐 Jan 3 · TK1754 OSL 18:20 → IST → PVG 17:10 Jan 4 · leave city ~14:30</p>
+    <p class="stop-blurb">The journey home — Turkish Airlines via Istanbul overnight, arriving back into Pudong late the next afternoon.</p>
     <div class="stop-links"><a href="https://maps.google.com/?q=Oslo+Airport+Gardermoen" target="_blank" rel="noopener">📍 Map</a></div>
   </div>
 </div>
-  <details class="cands"><summary>also considered (3)</summary><div class="list"><span class="chip">Emanuel vigeland</span><span class="chip">Jan3 morning</span><span class="chip">Vinterland</span></div></details>
+<div class="prose"><p>The Istanbul connection is brisk, so walk with purpose there; after that it's the long arc home, chasing the sunrise east. Fourteen days ago you landed into a Danish winter morning. Now you've done candlelit Copenhagen, the polar dark of Lofoten, and an Oslo that threw you fireworks on arrival. Somewhere over Siberia, start arguing about which was best — that conversation is the real souvenir. <em>God tur hjem.</em></p></div>
+  
+  <details class="cands"><summary>also considered (3)</summary><div class="list"><span class="chip">Emanuel vigeland</span><span class="chip">Jan3 morning</span><span class="chip">Jul i Vinterland</span></div></details>
 </div>
     </div>
-    <footer class="colophon">Copenhagen · Lofoten · Oslo — 21 Dec 2026 – 3 Jan 2027<br>Generated from 145 cards · 15 days · 11 content files · 2026-12-19</footer>
+    <footer class="colophon">Copenhagen · Lofoten · Oslo — 21 Dec 2026 – 3 Jan 2027<br>Generated from 145 cards · 15 days · 28 content files · 2026-12-19</footer>
   </section>
 
   <section id="map-view" class="view">
     <iframe id="map-frame" src="guide-map.html" title="trip map"></iframe>
+  </section>
+
+  <section id="bookings-view" class="view">
+    <div class="wrap">
+      <p class="bk-lede">Everything confirmed, in trip order — works offline.
+        Tickets ask for the trip code once.</p>
+<h3 class="bk-city">Shanghai</h3><div class="bk-group">
+<div class="bk"><span class="bk-ico">✈️</span>
+  <div class="bk-body"><p class="bk-name">Shanghai → Copenhagen (Turkish Airlines)</p>
+    <p class="bk-when">Dec 21 · TK027 PVG 23:05 → IST → TK1783 → CPH 09:40 Dec 22</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Shanghai+Pudong+Airport" target="_blank" rel="noopener">📍 Map</a></div>
+  </div></div>
+</div>
+<h3 class="bk-city">Copenhagen</h3><div class="bk-group">
+<div class="bk"><span class="bk-ico">🛏</span>
+  <div class="bk-body"><p class="bk-name">NH Collection Copenhagen</p>
+    <p class="bk-when">Dec 22–26 · 4 nights · check-in 15:00 · +45 35 25 42 50</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=NH+Collection+Copenhagen+Strandgade+7" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-nh-collection-voucher.pdf.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🍽</span>
+  <div class="bk-body"><p class="bk-name">Restaurant Puk</p>
+    <p class="bk-when">Tue 22 Dec · 17:30–19:30 · easyTable</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Puk+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=puk-confirmation.png.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🍽</span>
+  <div class="bk-body"><p class="bk-name">Restaurant Kareten</p>
+    <p class="bk-when">Thu 24 Dec · 17:30 single seating · 2 tickets paid</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Kareten+Holl%C3%A6nderdybet+1+K%C3%B8benhavn" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=kareten-ticket-1.pdf.enc">📄 Ticket 1</a><a href="tickets.html?f=kareten-ticket-2.pdf.enc">📄 Ticket 2</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">✨</span>
+  <div class="bk-body"><p class="bk-name">Tivoli Gardens</p>
+    <p class="bk-when">Thu 25 Dec · 2× entry bought (QR) · gardens 11:00–23:00 · fireworks ~20:45</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Tivoli+Gardens+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=tivoli-tickets.pdf.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🍽</span>
+  <div class="bk-body"><p class="bk-name">Grøften (Tivoli)</p>
+    <p class="bk-when">Thu 25 Dec · 17:30, table to 19:45 · conf #499378</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Restaurant+Groften+Tivoli+Copenhagen" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=groften-confirmation.png.enc">📄 Ticket</a></div>
+  </div></div>
+</div>
+<h3 class="bk-city">Lofoten</h3><div class="bk-group">
+<div class="bk"><span class="bk-ico">✈️</span>
+  <div class="bk-body"><p class="bk-name">Copenhagen → Evenes (SAS, via Oslo)</p>
+    <p class="bk-when">Dec 26 · SK452 CPH 10:00 → SK4094 → EVE 15:20 · leave hotel ~07:30</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Copenhagen+Airport" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=flight-cph-evenes.png.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🚗</span>
+  <div class="bk-body"><p class="bk-name">SIXT Ford Explorer EV (Evenes)</p>
+    <p class="bk-when">Pickup Dec 26 16:00 · return Dec 31 by ~13:30 · voucher 9742750284</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Harstad+Narvik+Airport+Evenes" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=sixt-ev-voucher.pdf.enc">📄 Ticket 1</a><a href="tickets.html?f=sixt-ev-rental-guide.pdf.enc">📄 Ticket 2</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🛏</span>
+  <div class="bk-body"><p class="bk-name">Scandic Sortland</p>
+    <p class="bk-when">Dec 26–27 · 1 night · twin room · booked via Fliggy</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Scandic+Sortland" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-scandic-sortland.png.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">•</span>
+  <div class="bk-body"><p class="bk-name">Vestvågøy cabin (Airbnb)</p>
+    <p class="bk-when">Dec 27–31 · 4 nights · check-in 16:00 · conf HMMQ4SFRHR</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=V%C3%A5gaveien+16+Vestv%C3%A5g%C3%B8y+8370+Norway" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=airbnb-vestvagoy-HMMQ4SFRHR.pdf.enc">📄 Ticket</a></div>
+  </div></div>
+</div>
+<h3 class="bk-city">Oslo</h3><div class="bk-group">
+<div class="bk"><span class="bk-ico">✈️</span>
+  <div class="bk-body"><p class="bk-name">Evenes → Oslo (Norwegian)</p>
+    <p class="bk-when">Dec 31 · DY367 EVE 15:40 → OSL 17:25 · ref Z6UBDB / Z6PMBA</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Harstad+Narvik+Airport+Evenes" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=flight-evenes-oslo.png.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🛏</span>
+  <div class="bk-body"><p class="bk-name">Clarion Hotel Oslo</p>
+    <p class="bk-when">Dec 31–Jan 3 · 3 nights · check-in 15:00–23:00 · +47 22 33 42 00</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Clarion+Hotel+Oslo+Dronning+Eufemias+gate+15" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=hotel-clarion-oslo-voucher.pdf.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">🍽</span>
+  <div class="bk-body"><p class="bk-name">Dovrehallen</p>
+    <p class="bk-when">Sat 2 Jan · 20:00 · email-confirmed · +47 22 17 21 01</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Dovrehallen+Storgata+22+Oslo" target="_blank" rel="noopener">📍 Map</a><a href="tickets.html?f=dovrehallen-confirmation.png.enc">📄 Ticket</a></div>
+  </div></div>
+<div class="bk"><span class="bk-ico">✈️</span>
+  <div class="bk-body"><p class="bk-name">Oslo → Shanghai (Turkish Airlines)</p>
+    <p class="bk-when">Jan 3 · TK1754 OSL 18:20 → IST → PVG 17:10 Jan 4 · leave city ~14:30</p>
+    <div class="stop-links"><a href="https://maps.google.com/?q=Oslo+Airport+Gardermoen" target="_blank" rel="noopener">📍 Map</a></div>
+  </div></div>
+</div>
+    </div>
   </section>
 </main>
 </body>
