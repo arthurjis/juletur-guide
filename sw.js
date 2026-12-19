@@ -1,0 +1,70 @@
+/* juletur guide — service worker. Makes the installed PWA work offline.
+   - The page itself (navigations) is cached on every successful load, so it
+     opens with no signal afterwards.
+   - App icons/manifest are precached on install.
+   - Map tiles are runtime-cached as you view them, so areas you've already
+     looked at still render offline (fresh areas need data, as designed). */
+const SHELL = "juletur-shell-v2";
+const TILES = "juletur-tiles-v2";
+const SHELL_FILES = ["./manifest.webmanifest",
+                     "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(SHELL).then((c) =>
+    Promise.allSettled(SHELL_FILES.map((u) => c.add(u)))));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((k) => k !== SHELL && k !== TILES).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // The page itself: network-first (fresh when online), cache every success,
+  // fall back to the cached page offline so the app always opens.
+  if (req.mode === "navigate") {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      try {
+        const res = await fetch(req);
+        c.put(req, res.clone());
+        return res;
+      } catch (_) {
+        return (await c.match(req)) || (await c.match("./index.html"))
+            || (await c.match("./trip.html")) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Map tiles (cross-origin, Esri): cache-first, fill cache as you browse.
+  if (url.hostname.endsWith("arcgisonline.com")) {
+    e.respondWith(caches.open(TILES).then(async (c) => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res.ok) c.put(req, res.clone());
+        return res;
+      } catch (_) {
+        return hit || Response.error();
+      }
+    }));
+    return;
+  }
+
+  // Other same-origin assets: cache-first, then network (and cache it).
+  e.respondWith(caches.match(req).then((hit) =>
+    hit || fetch(req).then((res) => {
+      if (res.ok && url.origin === location.origin) {
+        caches.open(SHELL).then((c) => c.put(req, res.clone()));
+      }
+      return res;
+    }).catch(() => caches.match(req))));
+});
