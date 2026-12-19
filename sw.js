@@ -4,15 +4,24 @@
    - App icons/manifest are precached on install.
    - Map tiles are runtime-cached as you view them, so areas you've already
      looked at still render offline (fresh areas need data, as designed). */
-const SHELL = "juletur-shell-v2";
-const TILES = "juletur-tiles-v2";
-const SHELL_FILES = ["./manifest.webmanifest",
+const SHELL = "juletur-shell-v3";
+const TILES = "juletur-tiles-v3";
+const SHELL_FILES = ["./manifest.webmanifest", "./tickets.html",
                      "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL).then((c) =>
-    Promise.allSettled(SHELL_FILES.map((u) => c.add(u)))));
+  e.waitUntil(caches.open(SHELL).then(async (c) => {
+    await Promise.allSettled(SHELL_FILES.map((u) => c.add(u)));
+    // Precache every encrypted ticket so they open offline at the door
+    // (the manifest is written by gen_guide.py).
+    try {
+      const names = await (await fetch("./tickets-manifest.json")).json();
+      await c.put("./tickets-manifest.json",
+                  new Response(JSON.stringify(names)));
+      await Promise.allSettled(names.map((n) => c.add("./tickets/" + n)));
+    } catch (_) {}   // no tickets built — fine
+  }));
 });
 
 self.addEventListener("activate", (e) => {

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>juletur · ticket</title>
+<meta name="theme-color" content="#b2472e">
+<style>
+  :root{ --bg:#faf8f4; --surface:#fff; --fg:#20242b; --muted:#6a7280;
+         --line:#e7e3da; --accent:#b2472e; --chip:#f1ede4;
+         --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+         --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif; }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#15171b; --surface:#1d2026; --fg:#e8e6e1; --muted:#9aa1ab;
+           --line:#2b2f37; --accent:#e4876b; --chip:#262a31; } }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ background:var(--bg); color:var(--fg); font-family:var(--sans);
+        display:flex; flex-direction:column; }
+  header{ display:flex; align-items:center; gap:10px; padding:10px 14px;
+          padding-top:calc(10px + env(safe-area-inset-top));
+          background:var(--surface); border-bottom:1px solid var(--line); }
+  header a.back{ color:var(--accent); text-decoration:none; font:600 14px/1 var(--sans); }
+  header .name{ font-family:var(--serif); font-size:15px; overflow:hidden;
+                text-overflow:ellipsis; white-space:nowrap; }
+  main{ flex:1; min-height:0; display:flex; flex-direction:column; }
+  /* unlock form */
+  #gate{ margin:auto; text-align:center; padding:24px; max-width:320px; }
+  #gate .lock{ font-size:34px; }
+  #gate p{ color:var(--muted); font-size:14.5px; }
+  #gate input{ font:600 22px/1.2 var(--sans); letter-spacing:.35em; text-align:center;
+               width:9em; max-width:100%; padding:10px 0 10px .35em; color:var(--fg);
+               background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+  #gate button{ display:block; margin:14px auto 0; font:600 15px/1 var(--sans);
+                color:#fff; background:var(--accent); border:none; border-radius:22px;
+                padding:12px 26px; cursor:pointer; }
+  #gate .err{ color:var(--accent); font-size:13.5px; min-height:18px; margin-top:10px; }
+  /* viewers */
+  #view{ flex:1; min-height:0; display:none; flex-direction:column; }
+  #view iframe{ flex:1; border:none; width:100%; background:#fff; }
+  #view .imgwrap{ flex:1; overflow:auto; -webkit-overflow-scrolling:touch;
+                  display:flex; align-items:flex-start; justify-content:center;
+                  padding:10px; }
+  #view img{ max-width:100%; height:auto; border-radius:8px; }
+  #open{ margin-left:auto; color:var(--accent); text-decoration:none;
+         font:600 13px/1 var(--sans); }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"
+     onclick="if(history.length>1){history.back();return false}">‹ Guide</a>
+  <span class="name" id="fname"></span>
+  <a id="open" href="#" target="_blank" rel="noopener" hidden>Open ↗</a>
+</header>
+<main>
+  <div id="gate">
+    <div class="lock">🎟️</div>
+    <p>Enter the trip code to open this ticket.</p>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"
+           placeholder="····">
+    <button id="go">Unlock</button>
+    <div class="err" id="err"></div>
+  </div>
+  <div id="view"></div>
+</main>
+<script>
+// Tickets are AES-256-CBC encrypted at build time (see gen_guide.py):
+//   bytes = "JTENC1" + 16-byte salt + ciphertext
+//   key||iv = PBKDF2-HMAC-SHA256(code, salt, 100k iterations, 48 bytes)
+// The code is remembered on this device after the first successful unlock.
+const q = new URLSearchParams(location.search);
+const F = q.get("f") || "";
+const NAME = F.replace(/\.enc$/, "");
+document.getElementById("fname").textContent = NAME;
+const gate = document.getElementById("gate"), view = document.getElementById("view"),
+      err = document.getElementById("err"), input = document.getElementById("code");
+
+async function decrypt(buf, code){
+  const b = new Uint8Array(buf);
+  if (new TextDecoder().decode(b.slice(0, 6)) !== "JTENC1") throw new Error("bad file");
+  const salt = b.slice(6, 22), data = b.slice(22);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(code),
+                                           "PBKDF2", false, ["deriveBits"]);
+  const dk = new Uint8Array(await crypto.subtle.deriveBits(
+    { name:"PBKDF2", hash:"SHA-256", salt, iterations:100000 }, km, 48 * 8));
+  const key = await crypto.subtle.importKey("raw", dk.slice(0, 32),
+                                            { name:"AES-CBC" }, false, ["decrypt"]);
+  return crypto.subtle.decrypt({ name:"AES-CBC", iv:dk.slice(32, 48) }, key, data);
+}
+
+function show(plain){
+  const mime = /\.pdf$/i.test(NAME) ? "application/pdf"
+             : /\.(png|jpe?g|webp)$/i.test(NAME) ? "image/png" : "application/octet-stream";
+  const url = URL.createObjectURL(new Blob([plain], { type:mime }));
+  gate.style.display = "none"; view.style.display = "flex";
+  const open = document.getElementById("open");
+  open.href = url; open.hidden = false;
+  view.innerHTML = mime === "application/pdf"
+    ? `<iframe src="${url}" title="ticket"></iframe>`
+    : `<div class="imgwrap"><img src="${url}" alt="ticket"></div>`;
+}
+
+async function attempt(code, remember){
+  if (!F){ err.textContent = "No ticket specified."; return; }
+  try{
+    const res = await fetch("tickets/" + F);
+    if (!res.ok) throw new Error("fetch " + res.status);
+    const plain = await decrypt(await res.arrayBuffer(), code);
+    if (remember) localStorage.setItem("jt_code", code);
+    show(plain);
+  }catch(e){
+    localStorage.removeItem("jt_code");
+    err.textContent = /fetch/.test(e.message)
+      ? "Couldn't load the ticket file (offline and not cached yet?)."
+      : "Wrong code — try again.";
+  }
+}
+
+document.getElementById("go").addEventListener("click", () => attempt(input.value.trim(), true));
+input.addEventListener("keydown", (e) => { if (e.key === "Enter") attempt(input.value.trim(), true); });
+
+const saved = localStorage.getItem("jt_code");
+if (saved) attempt(saved, false);   // unlocked before on this device: straight in
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
