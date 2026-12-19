@@ -4,8 +4,8 @@
    - App icons/manifest are precached on install.
    - Map tiles are runtime-cached as you view them, so areas you've already
      looked at still render offline (fresh areas need data, as designed). */
-const SHELL = "juletur-shell-v3";
-const TILES = "juletur-tiles-v3";
+const SHELL = "juletur-shell-v4";
+const TILES = "juletur-tiles-v4";
 const SHELL_FILES = ["./manifest.webmanifest", "./tickets.html",
                      "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
@@ -35,15 +35,24 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // The page itself: network-first (fresh when online), cache every success,
-  // fall back to the cached page offline so the app always opens.
+  // The page itself: network-first (fresh when online), fall back to the
+  // cached page offline. The body is fully buffered and length-checked BEFORE
+  // caching — iOS has been seen caching a mid-download truncated page, which
+  // then renders half the itinerary with no working scripts.
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
       try {
         const res = await fetch(req);
-        c.put(req, res.clone());
-        return res;
+        if (!res.ok) throw new Error("http " + res.status);
+        const buf = await res.arrayBuffer();           // forces a COMPLETE body
+        const tail = new TextDecoder().decode(buf.slice(-32)).trim();
+        const looksWhole = tail.endsWith("</html>");   // truncated page? never cache
+        if (looksWhole) {
+          await c.put(req, new Response(buf.slice(0), {
+            status: res.status, headers: res.headers }));
+        }
+        return new Response(buf, { status: res.status, headers: res.headers });
       } catch (_) {
         return (await c.match(req)) || (await c.match("./index.html"))
             || (await c.match("./trip.html")) || Response.error();
